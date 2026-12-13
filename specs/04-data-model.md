@@ -196,7 +196,7 @@ Checks this set satisfies:
 - **teto's `/coop` shows exactly #11** (the one escalated case).
 - `profiles`: **3 rows** matching the auth users' emails exactly, or
   `05_seed.sql` silently produces an empty `profiles` (Guide A troubleshooting).
-- Workers include **Ting Vit** (Vietnamese) at Aichi Parts.
+- Workers include **Ting Vit** at Aichi Parts.
 - Re-running `05_seed.sql` is safe after `99_reset_demo.sql`.
 
 ## 6. Known unknowns (flag, don't guess)

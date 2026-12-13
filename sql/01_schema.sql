@@ -23,7 +23,7 @@ create table if not exists workers (
   id           uuid primary key default gen_random_uuid(),
   company_id   uuid not null references companies (id),
   display_name text not null,
-  language     text not null default 'vi',
+  language     text not null default 'en',
   anonymous_allowed boolean not null default true
 );
 
@@ -33,7 +33,7 @@ create table if not exists cases (
   worker_id            uuid references workers (id),
   category             text,
   description_original text not null,
-  original_lang        text not null default 'vi',
+  original_lang        text not null default 'en',
   description_ja       text,
   status               text not null default 'open'
                        check (status in ('open','replied','fixed_pending_confirmation','closed','escalated')),
@@ -52,7 +52,7 @@ create table if not exists messages (
   author          text not null check (author in ('worker','employer')),
   body_original   text not null,
   body_translated text,
-  lang            text not null default 'vi',
+  lang            text not null default 'en',
   created_at      timestamptz not null default now()
 );
 

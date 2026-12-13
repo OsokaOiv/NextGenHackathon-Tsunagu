@@ -65,6 +65,14 @@ order, and **no case may be closed between the final data reset and the pitch**
 (the 4.7-day KPI has a one-row denominator). **No further review rounds are
 warranted — build.**
 
+## Live
+
+- App: https://tsunagu-jet.vercel.app
+- Worker report link: https://tsunagu-jet.vercel.app/r/aichi-parts
+- Repo: https://github.com/OsokaOiv/NextGenHackathon-Tsunagu
+- Demo language is **English → Japanese** (the original Vietnamese strings
+  were removed when the team switched the demo).
+
 ## Build status
 
 Phase 1 complete (commit `7ed8dc7`): the app, SQL, and edge function are

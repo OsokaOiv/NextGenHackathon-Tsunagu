@@ -37,7 +37,7 @@ stay-intent). Anything else gets dropped, not invented.
    text. "Scan it: you are a worker now."
 6. **How it works.** 5 boxes: phone web page (no app, no login, secret case
    link) → employer dashboard → Supabase with row-level security → Google
-   Translate (roadmap: 6 worker languages; **today: Vietnamese ↔ Japanese**)
+   Translate (roadmap: 6 worker languages; **today: English ↔ Japanese**)
    → auto-escalation every 5 min. "No ID documents stored (APPI)."
 7. **Cooperatives pay; workers never pay.** Buyer: cooperatives (kumiai) +
    registered support organisations. ¥2,500/worker/month bundled into member
@@ -66,9 +66,9 @@ reads ¥990,000).
 | Time | Screen | Line |
 |---|---|---|
 | 0:00 | Dashboard: ¥990,000 at risk, 2 red rows | "Five open problems, two already late…" |
-| 0:30 | Phone 2 scans QR → Ting Vit → Vietnamese → send | "Linh works nights. No app, no account, anonymous." |
+| 0:30 | Phone 2 scans QR → Ting Vit → English → send | "Linh works nights. No app, no account, anonymous." |
 | 1:00 | Toast, new row, ¥1,080,000 | "The employer sees it in Japanese, 48-hour deadline." |
-| 1:15 | Open case, show Japanese + original, reply | "The employer writes Japanese. Linh reads Vietnamese." |
+| 1:15 | Open case, show Japanese + original, reply | "The employer writes Japanese. Linh reads English." |
 | 1:45 | Phone 1 taps Yes → dashboard −¥90,000 | "Only the worker can close a case." |
 | 2:15 | Mark fixed → Phone 2 taps No → switch to coop window | "If the fix isn't real, the cooperative sees it at once."
   **Note the ¥ drop out loud:** the rejected case leaves the employer's
@@ -100,7 +100,7 @@ live.** Rehearse twice aiming for 2:45; record the backup video (laptop screen
   - **"How is ¥ at risk computed?"** — point at the KPI footnote: "10% on-time,
     30% overdue or serious, × ¥900k replacement cost. Those percentages are
     pilot assumptions."
-  - **"Is it really six languages?"** — "The demo runs Vietnamese ↔ Japanese;
+  - **"Is it really six languages?"** — "The demo runs English ↔ Japanese;
     the other four are next on the roadmap."
 - Fallback line if a screen is slow: **"while that loads, here's what Linh
   sees…"** — keep talking, never debug live (already the rule).

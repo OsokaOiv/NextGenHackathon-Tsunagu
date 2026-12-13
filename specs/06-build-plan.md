@@ -19,7 +19,7 @@ Answer these before building; each blocks or de-risks something:
 3. **Deck:** where is the current "Tsunagu Pitch" deck (Guide C says duplicate
    it)? The folder only has PDFs.
 4. **Names:** the two speakers' real names (old script uses placeholders A/B).
-5. **Labels:** confirm the Vietnamese UI strings (the PDFs are mojibake).
+5. **Labels:** the demo runs English → Japanese; Vietnamese strings were removed.
 6. **Framework:** React+TS (assumed in `03`) or does anyone have a strong
    preference? No guide depends on it.
 
@@ -45,11 +45,11 @@ checkpoint:** the moment one report can be submitted and seen translated on
 the dashboard end-to-end, stop adding features and move to Phase 2/3.
 
 **Scope-cut order if the checkpoint slips:**
-1. **One language *pair* (`vi ↔ ja`)**, not "one language" — the demo needs
-   both directions (report vi→ja in test 2, reply ja→vi in test 3). The other
+1. **One language *pair* (`en ↔ ja`)**, not "one language" — the demo needs
+   both directions (report en→ja in test 2, reply ja→en in test 3). The other
    five languages are slide-6 roadmap. If you must cut further, the cut line
    is test 3 (reply translation): a reply that stays Japanese still demos the
-   loop, a report that stays Vietnamese does not.
+   loop, a report that stays English does not.
 2. QR poster = a static image generated from the live URL, not a poster editor.
 3. Polling-only dashboard (10 s); Realtime is enhancement, never a gate.
 4. Keep `avg_days_to_fix` as "—" rather than fighting the one-row average.
@@ -129,7 +129,7 @@ Per `05-pitch-and-demo.md`:
 
 - [ ] Live site + custom domain; landing page renders; all 7 phone checks +
       negative RLS test pass
-- [ ] Translation live: a Vietnamese report appears in Japanese on the
+- [ ] Translation live: an English report appears in Japanese on the
       dashboard; failure shows the "translation pending" state, not silence
 - [ ] bocchi: 5 open / 2 overdue / ¥990,000 at risk (open + awaiting
       confirmation) / 4.7 days; miku: 1 case; coop: 1 escalated

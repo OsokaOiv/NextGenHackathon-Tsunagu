@@ -46,11 +46,10 @@ stays open until the worker confirms. A "No" escalates. This is the product.
 ### 2.2 Worker report form — `/r/:companySlug` (demo: `/r/aichi-parts`)
 
 - **No login, no app.** Mobile-first web page.
-- Language picker. v1 ships **one real language: Vietnamese (Tiếng Việt)**;
-  the other five claimed on slide 6 are roadmap until the loop is green.
-  UI strings (proposed — the PDFs are mojibake; a speaker must verify before
-  the demo): language label `Ngôn ngữ`, Vietnamese `Tiếng Việt`, submit
-  `Gửi báo cáo`, yes `Có, đã xong`, no `Không, chưa xong`.
+- Language picker. v1 ships **one language pair: English → Japanese**.
+  The other five claimed on slide 6 are roadmap until the loop is green.
+  (The original Vietnamese strings were removed when the team switched the
+  demo to English → Japanese.)
 - Worker picker: the worker selects their name/identity from a small roster of
   that company's workers (demo: **Ting Vit**). Anonymous reporting is allowed.
   Multiple cases per worker are allowed; the case's `original_lang`, not the
@@ -106,7 +105,7 @@ stays open until the worker confirms. A "No" escalates. This is the product.
 - **Translation-failure state:** if a row has `description_original` but
   `description_ja` is still null ~10 s after arrival, show a visible
   "translation pending — check Edge Function logs" badge (and a retry that
-  re-calls the function), never a silent Vietnamese row. Empty case list gets
+  re-calls the function), never a silent untranslated row. Empty case list gets
   a plain "no open cases" state.
 - Case detail: shows **both the Japanese translation and the original text**,
   the owner, and the 48-hour reply deadline; reply box (employer types Japanese,
@@ -159,8 +158,8 @@ One definition drives both the red rows and the cron escalation. `reply_due_at`
 (48 h) is displayed on the case but is not the escalation trigger.
 
 **Translation scope:** v1 stores one translation per message for the demo pair
-**vi ↔ ja**. The "6 worker languages" on slide 6 is a roadmap claim, not a
-built feature.
+**English ↔ Japanese**. The "6 worker languages" on slide 6 is a
+roadmap claim, not a built feature.
 
 **Privacy (APPI)**
 - Minimum data: name or anonymous ID, language, the issue. **No ID documents
@@ -171,7 +170,7 @@ built feature.
 **Translation**
 - Worker text → Japanese for the employer; employer reply → worker's language.
 - Six worker languages are claimed on slide 6; the demo only exercises
-  **Vietnamese ↔ Japanese**. Google Cloud Translation, called from the
+  **English ↔ Japanese**. Google Cloud Translation, called from the
   `translate` edge function (`03-technical-architecture.md`).
 - Workers are not logged in, so the edge function runs with JWT verification
   **off**. The Google key is a Supabase secret, never in the frontend.
@@ -180,7 +179,7 @@ built feature.
 
 ## 4. The 7-point acceptance test (from Guide B)
 
-1. Phone 1: open `/r/aichi-parts` → pick Ting Vit → pick Vietnamese → write a
+1. Phone 1: open `/r/aichi-parts` → pick Ting Vit → pick English → write a
    sentence → send. Lands on "my report" page; bookmark it.
 2. Laptop (bocchi): within 15 s a toast appears, ¥-at-risk goes ¥990,000 →
    ¥1,080,000, and the new row shows Japanese.
