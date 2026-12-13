@@ -150,10 +150,10 @@ values
 -- One employer reply on the demo case so the worker page shows a thread.
 insert into messages (id, case_id, author, body_original, body_translated, lang, created_at)
 values
-('m0000001-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', 'worker',
+('c0000001-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', 'worker',
  'Vòi nước trong phòng tắm bị rò rỉ.',
  '浴室の蛇口から水漏れしています。', 'vi', now() - interval '3 days'),
-('m0000002-0000-4000-8000-000000000002', '11111111-1111-4111-8111-111111111111', 'employer',
+('c0000002-0000-4000-8000-000000000002', '11111111-1111-4111-8111-111111111111', 'employer',
  '修理が完了しました。確認してください。',
  'Đã sửa xong. Bạn kiểm tra giúp nhé.', 'ja', now() - interval '2 hours')
  on conflict (id) do nothing;
