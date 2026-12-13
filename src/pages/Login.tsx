@@ -15,6 +15,7 @@ export default function Login() {
   const [noProfile, setNoProfile] = useState(false)
   const [authEmail, setAuthEmail] = useState<string | null>(null)
   const [authUserId, setAuthUserId] = useState<string | null>(null)
+  const [diag, setDiag] = useState<string | null>(null)
 
   useEffect(() => {
     supabase?.auth.getSession().then(({ data }) => {
@@ -56,18 +57,29 @@ export default function Login() {
     // not an error; single() would throw on the expected no-profile case.
     let profile = null
     if (userId) {
-      const { data } = await supabase
+      const { data, error: profileError } = await supabase
         .from('profiles')
         .select('role')
         .eq('id', userId)
         .maybeSingle()
       profile = data
+      // Distinguish "no row" from "could not read" — they need different fixes.
+      let diagMsg = ''
+      if (profileError) {
+        diagMsg = `profiles query failed: ${profileError.message} (code ${profileError.code ?? '?'})`
+      } else if (!profile) {
+        diagMsg = `no profile row for this user id in this project`
+      }
+      // Ask Postgres what it sees for this session (08_diag_whoami.sql).
+      try {
+        const { data: who } = await supabase.rpc('whoami')
+        if (who) diagMsg += ` | whoami: ${JSON.stringify(who)}`
+      } catch {
+        // whoami not installed yet — fine
+      }
+      if (diagMsg) setDiag(diagMsg)
     } else {
-      const { data } = await supabase
-        .from('profiles')
-        .select('role')
-        .maybeSingle()
-      profile = data
+      setDiag('no authenticated user id — session is not attached')
     }
     if (!profile) {
       setNoProfile(true)
@@ -127,6 +139,21 @@ export default function Login() {
           This account exists but has no row in <code>profiles</code>. The
           seed only creates profiles for these exact emails:
         </p>
+        {diag && (
+          <p
+            className="small"
+            style={{
+              background: '#fff4e5',
+              border: '1px solid #f0c36d',
+              borderRadius: 6,
+              padding: '8px 10px',
+              fontFamily: 'monospace',
+              wordBreak: 'break-all',
+            }}
+          >
+            diagnostic: {diag}
+          </p>
+        )}
         <ul className="muted small">
           <li>bocchi@tsunagu.demo</li>
           <li>miku@tsunagu.demo</li>
