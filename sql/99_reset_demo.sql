@@ -8,3 +8,7 @@
 truncate table messages, cases cascade;
 
 -- Then: sql/05_seed.sql
+--
+-- If a throwaway test row slipped in (e.g. the anon submit_report smoke test),
+-- this also removes it:
+-- delete from cases where description_original = 'probe';
