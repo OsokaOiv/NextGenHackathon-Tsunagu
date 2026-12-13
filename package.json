@@ -10,7 +10,9 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "secret-scan": "node scripts/secret-scan.mjs",
-    "setup:vercel": "node scripts/setup-vercel.mjs"
+    "setup:vercel": "node scripts/setup-vercel.mjs",
+    "build:reset": "node scripts/build-reset-demo.mjs",
+    "build:clean": "node scripts/build-clean-slate.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",

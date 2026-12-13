@@ -72,27 +72,30 @@ Env vars live in Vercel (Production). To update from `.env.local`:
 
 SQL lives in `sql/`, numbered in run order. Two modes:
 
-**Normal pre-demo reset (keeps logins):**
+**Normal pre-demo reset (keeps logins) — one paste:**
 ```
-99_reset_demo.sql  →  05_seed.sql
+99_reset_demo.sql
 ```
 
-**Clean slate (wipes everything except logins) — one paste to a working demo:**
+It truncates cases/messages and immediately re-seeds the 9 cases + 2 messages.
+Expected counts: `auth_users=3, profiles=3, cases=9, messages=2`.
+
+**Clean slate (schema + data) — one paste:**
 ```
 00_clean_slate.sql
 ```
 
-`00_clean_slate.sql` is generated from the source files:
+Both are generated from the source files:
 
 ```sh
-node scripts/build-clean-slate.mjs
+npm run build:reset   # regenerate 99_reset_demo.sql
+npm run build:clean   # regenerate 00_clean_slate.sql
 ```
 
-It drops all tables/functions/policies, rebuilds schema, RPCs, RLS, grants,
-realtime, repairs profiles, and **seeds the 9 demo cases** (if the 3 auth
-users exist). Auth users survive. Use it after a messy test session; use
-`99_reset_demo.sql` for normal rehearsals. If a login was deleted/recreated,
-run `10_recreate_user.sql` afterwards.
+`00_clean_slate.sql` drops all tables/functions/policies, rebuilds schema, RPCs,
+RLS, grants, realtime, repairs profiles, and seeds the 9 demo cases (if the 3
+auth users exist). Auth users survive both scripts. If a login was
+deleted/recreated, run `10_recreate_user.sql` afterwards.
 
 **After any reset that touches cases:** don't close a case before the pitch —
 the 4.7-day KPI has a one-row denominator.
