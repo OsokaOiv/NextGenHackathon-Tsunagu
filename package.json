@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "secret-scan": "node scripts/secret-scan.mjs"
+    "secret-scan": "node scripts/secret-scan.mjs",
+    "setup:vercel": "node scripts/setup-vercel.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",
