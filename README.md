@@ -70,7 +70,7 @@ Env vars live in Vercel (Production). To update from `.env.local`:
 
 ## Database
 
-SQL lives in `sql/`, numbered in run order. Two modes:
+SQL lives in `sql/`, numbered in run order. Three reset modes:
 
 **Normal pre-demo reset (keeps logins) — one paste:**
 ```
@@ -85,11 +85,21 @@ Expected counts: `auth_users=3, profiles=3, cases=9, messages=2`.
 00_clean_slate.sql
 ```
 
-Both are generated from the source files:
+**Empty demo — working app, zero cases (nothing you cannot close):**
+```
+11_empty_demo.sql
+```
+
+`11_empty_demo.sql` keeps the logins, companies, and worker picker, but empties
+`cases` and `messages`. Use it when you want to create every case yourself.
+Expected counts: `auth_users=3, profiles=3, cases=0, messages=0`.
+
+All three are generated from the source files:
 
 ```sh
 npm run build:reset   # regenerate 99_reset_demo.sql
 npm run build:clean   # regenerate 00_clean_slate.sql
+npm run build:empty   # regenerate 11_empty_demo.sql
 ```
 
 `00_clean_slate.sql` drops all tables/functions/policies, rebuilds schema, RPCs,
@@ -123,7 +133,8 @@ the 4.7-day KPI has a one-row denominator.
 | `08_diag_whoami.sql` | whoami() session diagnostic |
 | `09_grants.sql` | table grants (fixes 42501) |
 | `10_recreate_user.sql` | re-link profiles after recreating an auth user |
-| `99_reset_demo.sql` | truncate cases/messages for a normal reset |
+| `99_reset_demo.sql` | truncate + re-seed for a normal demo reset |
+| `11_empty_demo.sql` | working app, zero cases (nothing you cannot close) |
 
 ## Never
 
