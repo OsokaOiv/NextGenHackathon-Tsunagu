@@ -13,19 +13,62 @@ export default function Login() {
   // to /dashboard just bounces them back here (the dashboard requires a
   // profile too). Show the actual problem instead of looping.
   const [noProfile, setNoProfile] = useState(false)
+  const [authEmail, setAuthEmail] = useState<string | null>(null)
+  const [authUserId, setAuthUserId] = useState<string | null>(null)
 
   useEffect(() => {
     supabase?.auth.getSession().then(({ data }) => {
-      if (data.session) route()
+      if (data.session) void route()
     })
   }, [])
 
   async function route() {
     if (!supabase) return
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('role')
-      .maybeSingle()
+    // Identify the signed-in user so the no-profile screen can show the exact
+    // email/UUID (mystery → 5-second diagnosis) and so the profile query is
+    // pinned to auth.uid() — matching the RLS policy `profiles_self`
+    // (id = auth.uid()) instead of relying on PostgREST's implicit RLS filter.
+    let userEmail: string | null = null
+    let userId: string | null = null
+    try {
+      const { data: userData } = await supabase.auth.getUser()
+      if (userData.user) {
+        userEmail = userData.user.email ?? null
+        userId = userData.user.id
+      }
+    } catch {
+      // getUser may fail if the JWT is stale; fall back to the session
+    }
+    if (!userId) {
+      const { data: sessionData } = await supabase.auth.getSession()
+      const u = sessionData.session?.user
+      if (u) {
+        userEmail = u.email ?? null
+        userId = u.id
+      }
+    }
+    if (userEmail) setAuthEmail(userEmail)
+    if (userId) setAuthUserId(userId)
+
+    // Explicit eq('id', userId) mirrors the RLS predicate and avoids
+    // ambiguity if RLS were misconfigured to expose multiple rows.
+    // maybeSingle() is correct here: 0 rows means "no profile" (dead end),
+    // not an error; single() would throw on the expected no-profile case.
+    let profile = null
+    if (userId) {
+      const { data } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', userId)
+        .maybeSingle()
+      profile = data
+    } else {
+      const { data } = await supabase
+        .from('profiles')
+        .select('role')
+        .maybeSingle()
+      profile = data
+    }
     if (!profile) {
       setNoProfile(true)
       return
@@ -54,6 +97,32 @@ export default function Login() {
     return (
       <div className="container" style={{ maxWidth: 480 }}>
         <h1>Logged in — no profile</h1>
+        <div
+          style={{
+            margin: '12px 0',
+            padding: '12px 16px',
+            background: '#f5f5f5',
+            borderRadius: 8,
+            border: '1px solid #ddd',
+          }}
+        >
+          <div style={{ fontSize: 14, marginBottom: 4 }}>
+            Signed in as <strong>{authEmail ?? '(loading…)'}</strong>
+          </div>
+          {authUserId && (
+            <div
+              className="small muted"
+              style={{
+                fontFamily: 'monospace',
+                fontSize: 11,
+                wordBreak: 'break-all',
+                color: '#666',
+              }}
+            >
+              {authUserId}
+            </div>
+          )}
+        </div>
         <p className="muted">
           This account exists but has no row in <code>profiles</code>. The
           seed only creates profiles for these exact emails:
@@ -64,12 +133,26 @@ export default function Login() {
           <li>teto@tsunagu.demo</li>
         </ul>
         <p className="muted small">
-          Fix the email in Supabase → Authentication → Users, then re-run{' '}
-          <code>05_seed.sql</code>.
+          Check that the email above matches one of the three listed addresses.
+          If it does not, fix it in Supabase → Authentication → Users, then
+          run <code>sql/07_repair_profiles.sql</code> in the SQL Editor — it
+          will recreate the missing profile and print diagnostics.
         </p>
+        {authUserId && (
+          <p className="muted small">
+            Tip: compare the UUID above against <code>auth.users.id</code> in
+            the SQL Editor to confirm which auth row is signed in.
+          </p>
+        )}
         <button
           className="btn btn-outline"
-          onClick={() => supabase?.auth.signOut().then(() => setNoProfile(false))}
+          onClick={() =>
+            supabase?.auth.signOut().then(() => {
+              setNoProfile(false)
+              setAuthEmail(null)
+              setAuthUserId(null)
+            })
+          }
         >
           Sign out
         </button>

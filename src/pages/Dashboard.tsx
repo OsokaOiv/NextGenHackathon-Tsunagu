@@ -66,10 +66,14 @@ export default function Dashboard() {
         setProfile(null)
         return
       }
+      // Explicit eq('id', auth.uid()) mirrors the RLS predicate
+      // profiles_self (id = auth.uid()); maybeSingle() treats 0 rows as
+      // 'no profile' instead of throwing like single() would.
       const { data: p } = await supabase!
         .from('profiles')
         .select('*')
-        .single()
+        .eq('id', data.session.user.id)
+        .maybeSingle()
       setProfile((p as Profile) ?? null)
     })
   }, [])
