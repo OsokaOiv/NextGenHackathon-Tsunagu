@@ -10,6 +10,7 @@ export interface Strings {
   whoAreYou: string
   anonymous: string
   describeProblem: string
+  describeLabel: string
   describePlaceholder: string
   submit: string
   offline: string
@@ -31,6 +32,7 @@ const vi: Strings = {
   whoAreYou: 'Bạn là ai?',
   anonymous: 'Ẩn danh (không ghi tên)',
   describeProblem: 'Vấn đề của bạn là gì?',
+  describeLabel: 'Mô tả vấn đề',
   describePlaceholder: 'Hãy mô tả vấn đề bằng tiếng Việt…',
   submit: 'Gửi báo cáo', // *
   offline: 'Bạn đang ngoại tuyến. Vui lòng kết nối mạng.',
@@ -54,6 +56,7 @@ const en: Strings = {
   whoAreYou: 'Who are you?',
   anonymous: 'Anonymous (no name shown)',
   describeProblem: 'What is the problem?',
+  describeLabel: 'Describe the problem',
   describePlaceholder: 'Describe the problem in your own language…',
   submit: 'Send report',
   offline: "You're offline. Please reconnect.",

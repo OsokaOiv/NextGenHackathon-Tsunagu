@@ -138,7 +138,7 @@ export default function Report() {
         ))}
       </div>
 
-      <label htmlFor="desc">{t.describeProblem}</label>
+      <label htmlFor="desc">{t.describeLabel}</label>
       <textarea
         id="desc"
         value={text}

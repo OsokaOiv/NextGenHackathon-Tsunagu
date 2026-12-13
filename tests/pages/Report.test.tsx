@@ -1,0 +1,266 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { render, screen, waitFor, act } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+
+// ---------------------------------------------------------------------------
+// Mocks
+// ---------------------------------------------------------------------------
+
+const mockRpc = vi.fn()
+const mockNavigate = vi.fn()
+let mockTranslateText: ReturnType<typeof vi.fn>
+
+vi.mock('react-router-dom', async () => {
+  const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom')
+  return { ...actual, useNavigate: () => mockNavigate }
+})
+
+vi.mock('../../src/lib/supabase', () => ({
+  isConfigured: true,
+  supabase: { rpc: (...args: unknown[]) => mockRpc(...args) },
+  translateUrl: 'https://example.supabase.co/functions/v1/translate',
+  publishableKey: 'test-key',
+}))
+
+// translateText is called fire-and-forget inside Report; mock it
+vi.mock('../../src/lib/translate', () => ({
+  translateText: (...args: unknown[]) => mockTranslateText(...args),
+}))
+
+// Import after mocks
+import Report from '../../src/pages/Report'
+
+function renderReport(companySlug = 'aichi-parts') {
+  return render(
+    <MemoryRouter initialEntries={[`/r/${companySlug}`]}>
+      <Routes>
+        <Route path="/r/:companySlug" element={<Report />} />
+        <Route path="/c/:caseId" element={<div>case page</div>} />
+      </Routes>
+    </MemoryRouter>,
+  )
+}
+
+describe('Report page', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockTranslateText = vi.fn().mockResolvedValue('translated ja')
+    // Default roster response
+    mockRpc.mockImplementation((fn: string) => {
+      if (fn === 'get_roster') {
+        return Promise.resolve({
+          data: {
+            company: { id: 'company-1', name: 'Aichi Parts Co., Ltd.' },
+            workers: [
+              { id: 'worker-1', display_name: 'Ting Vit' },
+              { id: 'worker-2', display_name: 'Nguyen Van A' },
+            ],
+          },
+        })
+      }
+      return Promise.resolve({ data: null })
+    })
+    // Ensure navigator.onLine is true by default
+    Object.defineProperty(window.navigator, 'onLine', { value: true, configurable: true })
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('renders the form elements', async () => {
+    renderReport()
+    await waitFor(() => expect(screen.getByText('Aichi Parts Co., Ltd.')).toBeInTheDocument())
+    expect(screen.getAllByText(/Vấn đề của bạn là gì/i).length).toBeGreaterThanOrEqual(1)
+    expect(screen.getByPlaceholderText(/Hãy mô tả/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Gửi báo cáo/i })).toBeInTheDocument()
+  })
+
+  it('submit button is disabled until text + worker/anonymous chosen', async () => {
+    const user = userEvent.setup()
+    renderReport()
+    await waitFor(() => expect(screen.getByText('Ting Vit')).toBeInTheDocument())
+
+    const btn = screen.getByRole('button', { name: /Gửi báo cáo/i })
+    const textarea = screen.getByPlaceholderText(/Hãy mô tả/i)
+
+    // No text, no worker → disabled
+    expect(btn).toBeDisabled()
+
+    // Text but no worker → still disabled
+    await user.type(textarea, 'Bếp ký túc xá quá nhỏ')
+    expect(btn).toBeDisabled()
+
+    // Select anonymous → enabled
+    await user.click(screen.getByText(/Ẩn danh/i))
+    expect(btn).not.toBeDisabled()
+
+    // Switch to worker selection
+    await user.click(screen.getByText('Ting Vit'))
+    expect(btn).not.toBeDisabled()
+
+    // Clear text → disabled again
+    await user.clear(textarea)
+    expect(btn).toBeDisabled()
+  })
+
+  it('submit calls rpc submit_report with correct args (worker selected)', async () => {
+    const user = userEvent.setup()
+    const fakeId = 'new-case-uuid-1234'
+    mockRpc.mockImplementation((fn: string) => {
+      if (fn === 'get_roster') {
+        return Promise.resolve({
+          data: {
+            company: { id: 'company-1', name: 'Aichi Parts' },
+            workers: [{ id: 'worker-1', display_name: 'Ting Vit' }],
+          },
+        })
+      }
+      if (fn === 'submit_report') return Promise.resolve({ data: fakeId, error: null })
+      if (fn === 'set_translation') return Promise.resolve({ data: true })
+      return Promise.resolve({ data: null })
+    })
+
+    renderReport()
+    await waitFor(() => expect(screen.getByText('Ting Vit')).toBeInTheDocument())
+
+    await user.type(screen.getByPlaceholderText(/Hãy mô tả/i), 'Bếp ký túc xá quá nhỏ')
+    await user.click(screen.getByText('Ting Vit'))
+    await user.click(screen.getByRole('button', { name: /Gửi báo cáo/i }))
+
+    await waitFor(() => {
+      expect(mockRpc).toHaveBeenCalledWith('submit_report', expect.objectContaining({
+        p_company_slug: 'aichi-parts',
+        p_worker_id: 'worker-1',
+        p_text: 'Bếp ký túc xá quá nhỏ',
+      }))
+    })
+  })
+
+  it('submit with anonymous sends p_worker_id null', async () => {
+    const user = userEvent.setup()
+    mockRpc.mockImplementation((fn: string) => {
+      if (fn === 'get_roster') {
+        return Promise.resolve({
+          data: {
+            company: { id: 'company-1', name: 'Aichi Parts' },
+            workers: [{ id: 'worker-1', display_name: 'Ting Vit' }],
+          },
+        })
+      }
+      if (fn === 'submit_report') return Promise.resolve({ data: 'new-id', error: null })
+      return Promise.resolve({ data: null })
+    })
+
+    renderReport()
+    await waitFor(() => expect(screen.getByText('Ting Vit')).toBeInTheDocument())
+
+    await user.type(screen.getByPlaceholderText(/Hãy mô tả/i), 'Some issue')
+    await user.click(screen.getByText(/Ẩn danh/i))
+    await user.click(screen.getByRole('button', { name: /Gửi báo cáo/i }))
+
+    await waitFor(() => {
+      expect(mockRpc).toHaveBeenCalledWith('submit_report', expect.objectContaining({
+        p_worker_id: null,
+      }))
+    })
+  })
+
+  it('calls set_translation after successful translate', async () => {
+    const user = userEvent.setup()
+    const fakeId = 'new-case-id-999'
+    mockTranslateText.mockResolvedValue('日本語訳')
+    mockRpc.mockImplementation((fn: string) => {
+      if (fn === 'get_roster') {
+        return Promise.resolve({
+          data: {
+            company: { id: 'company-1', name: 'Aichi Parts' },
+            workers: [{ id: 'worker-1', display_name: 'Ting Vit' }],
+          },
+        })
+      }
+      if (fn === 'submit_report') return Promise.resolve({ data: fakeId, error: null })
+      if (fn === 'set_translation') return Promise.resolve({ data: true })
+      return Promise.resolve({ data: null })
+    })
+
+    renderReport()
+    await waitFor(() => expect(screen.getByText('Ting Vit')).toBeInTheDocument())
+
+    await user.type(screen.getByPlaceholderText(/Hãy mô tả/i), 'hello')
+    await user.click(screen.getByText('Ting Vit'))
+    await user.click(screen.getByRole('button', { name: /Gửi báo cáo/i }))
+
+    await waitFor(() => {
+      expect(mockTranslateText).toHaveBeenCalledWith('hello', 'ja', expect.any(String))
+    })
+    await waitFor(() => {
+      expect(mockRpc).toHaveBeenCalledWith('set_translation', { p_case_id: fakeId, p_ja: '日本語訳' })
+    })
+  })
+
+  it('navigates to /c/<id> after submit', async () => {
+    const user = userEvent.setup()
+    const fakeId = 'navigate-target-id'
+    mockRpc.mockImplementation((fn: string) => {
+      if (fn === 'get_roster') {
+        return Promise.resolve({
+          data: {
+            company: { id: 'company-1', name: 'Aichi' },
+            workers: [{ id: 'w1', display_name: 'Ting Vit' }],
+          },
+        })
+      }
+      if (fn === 'submit_report') return Promise.resolve({ data: fakeId, error: null })
+      return Promise.resolve({ data: null })
+    })
+
+    renderReport()
+    await waitFor(() => expect(screen.getByText('Ting Vit')).toBeInTheDocument())
+
+    await user.type(screen.getByPlaceholderText(/Hãy mô tả/i), 'test')
+    await user.click(screen.getByText('Ting Vit'))
+    await user.click(screen.getByRole('button', { name: /Gửi báo cáo/i }))
+
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith(`/c/${fakeId}`)
+    })
+  })
+
+  it('shows offline banner when navigator.onLine is false', async () => {
+    Object.defineProperty(window.navigator, 'onLine', { value: false, configurable: true })
+    renderReport()
+    // offline banner should appear immediately
+    expect(screen.getByText(/Bạn đang ngoại tuyến/i)).toBeInTheDocument()
+    // form should not be shown
+    expect(screen.queryByRole('button', { name: /Gửi báo cáo/i })).not.toBeInTheDocument()
+  })
+
+  it('shows error banner on submit failure', async () => {
+    const user = userEvent.setup()
+    mockRpc.mockImplementation((fn: string) => {
+      if (fn === 'get_roster') {
+        return Promise.resolve({
+          data: {
+            company: { id: 'company-1', name: 'Aichi' },
+            workers: [{ id: 'w1', display_name: 'Ting Vit' }],
+          },
+        })
+      }
+      if (fn === 'submit_report') return Promise.resolve({ data: null, error: { message: 'fail' } })
+      return Promise.resolve({ data: null })
+    })
+
+    renderReport()
+    await waitFor(() => expect(screen.getByText('Ting Vit')).toBeInTheDocument())
+
+    await user.type(screen.getByPlaceholderText(/Hãy mô tả/i), 'test')
+    await user.click(screen.getByText('Ting Vit'))
+    await user.click(screen.getByRole('button', { name: /Gửi báo cáo/i }))
+
+    await waitFor(() => {
+      expect(screen.getByText(/Gửi không thành công/i)).toBeInTheDocument()
+    })
+  })
+})
