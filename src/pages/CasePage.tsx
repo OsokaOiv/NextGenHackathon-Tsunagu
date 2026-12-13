@@ -40,6 +40,7 @@ export default function CasePage() {
   const [justEscalated, setJustEscalated] = useState(false)
   const [confirmError, setConfirmError] = useState(false)
   const [comment, setComment] = useState('')
+  const [sending, setSending] = useState(false)
   const prevStatus = useRef<string | null>(null)
   const prevMessageCount = useRef<number | null>(null)
 
@@ -95,8 +96,40 @@ export default function CasePage() {
     return () => clearInterval(timer)
   }, [load])
 
+  // Worker message → case thread, with a Japanese translation for the
+  // employer (null if translation fails; the employer still sees the original).
+  async function sendComment(): Promise<boolean> {
+    if (!supabase || !caseId) return false
+    const body = comment.trim()
+    if (!body) return false
+    setSending(true)
+    const src = view && view !== 'notfound' ? view.case.original_lang : lang
+    const ja = await translateText(body, 'ja', src || lang)
+    const { data: ok, error } = await supabase.rpc('add_worker_message', {
+      p_case_id: caseId,
+      p_body: body,
+      p_lang: src || lang,
+      p_translated: ja ?? '',
+    })
+    setSending(false)
+    if (error || ok === false) {
+      setConfirmError(true)
+      return false
+    }
+    setComment('')
+    return true
+  }
+
+  async function sendOnly() {
+    if (await sendComment()) load()
+  }
+
   async function confirm(fixed: boolean) {
     if (!supabase || !caseId) return
+    // FIX: post the optional comment FIRST. confirm_case(true) closes the
+    // case, and a closed case no longer accepts messages, so the old order
+    // silently dropped every "Yes" comment.
+    await sendComment()
     const { data: ok } = await supabase.rpc('confirm_case', {
       p_case_id: caseId,
       p_fixed: fixed,
@@ -104,19 +137,6 @@ export default function CasePage() {
     if (ok === false) {
       setConfirmError(true) // wrong status or unknown UUID — don't pretend
       return
-    }
-    // Optional comment becomes a message in the case thread.
-    const body = comment.trim()
-    if (body) {
-      const target = lang === 'vi' ? 'vi' : 'en'
-      const ja = await translateText(body, 'ja', target)
-      await supabase.rpc('add_worker_message', {
-        p_case_id: caseId,
-        p_body: body,
-        p_lang: lang,
-        p_translated: ja ?? '',
-      })
-      setComment('')
     }
     if (!fixed) setJustEscalated(true) // optimistic: don't wait for the poll
     load()
@@ -181,6 +201,26 @@ export default function CasePage() {
         </div>
       ))}
 
+      {c.status !== 'closed' && c.status !== 'fixed_pending_confirmation' && (
+        <div style={{ marginTop: 20 }}>
+          <label htmlFor="worker-message">{t.messageLabel}</label>
+          <textarea
+            id="worker-message"
+            value={comment}
+            maxLength={2000}
+            onChange={(e) => setComment(e.target.value)}
+          />
+          <button
+            className="btn btn-primary"
+            style={{ marginTop: 8 }}
+            disabled={sending || !comment.trim()}
+            onClick={sendOnly}
+          >
+            {sending ? '…' : t.sendMessage}
+          </button>
+        </div>
+      )}
+
       {c.status === 'fixed_pending_confirmation' && (
         <div style={{ marginTop: 20 }}>
           <label htmlFor="worker-comment">{t.commentLabel}</label>
@@ -193,10 +233,10 @@ export default function CasePage() {
           />
           <p className="small muted">{t.commentOptional}</p>
           <div className="btn-row">
-            <button className="btn btn-yes" onClick={() => confirm(true)}>
+            <button className="btn btn-yes" disabled={sending} onClick={() => confirm(true)}>
               {t.yesFixed}
             </button>
-            <button className="btn btn-no" onClick={() => confirm(false)}>
+            <button className="btn btn-no" disabled={sending} onClick={() => confirm(false)}>
               {t.noNotFixed}
             </button>
           </div>

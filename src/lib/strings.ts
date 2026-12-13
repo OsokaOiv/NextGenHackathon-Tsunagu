@@ -21,6 +21,8 @@ export interface Strings {
   caseNotFound: string
   yesFixed: string
   noNotFixed: string
+  sendMessage: string
+  messageLabel: string
   sentToCoop: string
   replyFromEmployer: string
   loading: string
@@ -55,6 +57,8 @@ const en: Strings = {
   caseNotFound: 'Case not found.',
   yesFixed: 'Yes, it is fixed',
   noNotFixed: 'No, not fixed',
+  sendMessage: 'Send message',
+  messageLabel: 'Write to your employer',
   sentToCoop: 'Sent to the cooperative.',
   replyFromEmployer: 'Reply from the employer',
   loading: 'Loading…',
@@ -89,6 +93,8 @@ const vi: Strings = {
   caseNotFound: 'Không tìm thấy báo cáo.',
   yesFixed: 'Có, đã xong',
   noNotFixed: 'Không, chưa xong',
+  sendMessage: 'Gửi tin nhắn',
+  messageLabel: 'Nhắn cho công ty',
   sentToCoop: 'Đã chuyển đến nghiệp đoàn (cooperative).',
   replyFromEmployer: 'Trả lời từ công ty',
   loading: 'Đang tải…',

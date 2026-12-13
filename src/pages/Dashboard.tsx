@@ -217,9 +217,14 @@ function CaseDetail({
     if (data) setMessages(data as Message[])
   }, [c.id])
 
+  // FIX: refresh the thread every 5 s and whenever the case row changes.
+  // Before, it loaded once when the case was opened, so a worker's reply
+  // never showed up on the employer side.
   useEffect(() => {
     loadMessages()
-  }, [loadMessages])
+    const timer = setInterval(loadMessages, 5_000)
+    return () => clearInterval(timer)
+  }, [loadMessages, c.updated_at, c.status])
 
   async function sendReply() {
     if (!supabase || !reply.trim()) return

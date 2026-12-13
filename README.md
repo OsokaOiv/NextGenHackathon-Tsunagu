@@ -143,3 +143,6 @@ the 4.7-day KPI has a one-row denominator.
   key); the contact email lives in the Supabase `MYMEMORY_EMAIL` secret.
   `npm run secret-scan` checks diffs.
 - Never debug live. "Let me show you the recording."'
+
+## Slide Deck
+- https://www.canva.com/design/DAHdlY-rXOU/0e2bbA032uX9dlFsDaQLyw/edit

@@ -363,7 +363,7 @@ begin
   if not found then
     return false;
   end if;
-  if v_status not in ('fixed_pending_confirmation', 'escalated') then
+  if v_status = 'closed' then  -- FIX: workers may write on any open case
     return false;
   end if;
   insert into messages (case_id, author, body_original, body_translated, lang)
