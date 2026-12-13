@@ -107,6 +107,12 @@ and the dashboard case detail.
   - `get_case(case_id)` → returns that one case + messages, but only if the
     caller holds the UUID. Returns an **identical empty result** for "doesn't
     exist" and "not yours" — no existence oracle.
+  - `set_translation(case_id, ja_text)` → stores `description_ja`,
+    **write-once**: the UPDATE only matches while `description_ja IS NULL`,
+    so after the legitimate first write the value is immutable from the anon
+    side. (Hardened after code review found anon could rewrite any case's
+    translation — including the public demo UUID — and deface the employer's
+    dashboard mid-pitch.)
   - `confirm_case(case_id, fixed: boolean)` → `fixed=true` sets `closed` +
     `closed_at`; `false` sets `escalated` **synchronously** (the orange box —
     never wait for cron).

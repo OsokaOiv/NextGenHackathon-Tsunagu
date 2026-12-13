@@ -108,8 +108,13 @@ $$;
 
 -- Store the Japanese translation of a report. Called by the worker's browser
 -- right after submit_report. Security definer because anon has no UPDATE.
--- Only ever writes description_ja — nothing else. Allowed on any non-closed
--- status so a fast employer reply can't race the translation into oblivion.
+--
+-- HARDENED (P0 from code review): a report's translation is written exactly
+-- ONCE. The UPDATE only matches while description_ja IS NULL, so after the
+-- legitimate first write the value is immutable from the anon side — nobody
+-- can overwrite what the employer's dashboard displays. The IS NULL guard
+-- also covers the fast-reply race (status no longer matters) without leaving
+-- the field writable for the life of the case.
 create or replace function set_translation(p_case_id uuid, p_ja text)
 returns boolean
   language plpgsql security definer set search_path = public as
@@ -119,7 +124,7 @@ begin
     return false;
   end if;
   update cases set description_ja = p_ja, updated_at = now()
-    where id = p_case_id and status <> 'closed';
+    where id = p_case_id and description_ja is null;
   return found;
 end;
 $$;

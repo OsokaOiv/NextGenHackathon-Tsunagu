@@ -40,7 +40,11 @@ export default function Coop() {
         setProfile(null)
         return
       }
-      const { data: p } = await supabase!.from('profiles').select('*').single()
+      const { data: p } = await supabase!
+        .from('profiles')
+        .select('*')
+        .eq('id', data.session.user.id)
+        .maybeSingle()
       setProfile((p as Profile) ?? null)
     })
   }, [])

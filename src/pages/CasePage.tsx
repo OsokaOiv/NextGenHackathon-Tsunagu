@@ -9,14 +9,19 @@ import type { WorkerCaseView } from '../lib/types'
 export default function CasePage() {
   const { caseId } = useParams<{ caseId: string }>()
   const t = strings.vi
-  const [view, setView] = useState<WorkerCaseView | null | 'notfound'>('notfound')
+  const [view, setView] = useState<WorkerCaseView | null | 'notfound'>(null)
   const [loading, setLoading] = useState(true)
   const [justEscalated, setJustEscalated] = useState(false)
+  const [confirmError, setConfirmError] = useState(false)
 
   const load = useCallback(async () => {
     if (!supabase || !caseId) return
     const { data } = await supabase.rpc('get_case', { p_case_id: caseId })
-    setView(data ? (data as WorkerCaseView) : 'notfound')
+    // Validate the shape before trusting it — a malformed payload must not
+    // render as a half-empty case.
+    const ok =
+      data && typeof data === 'object' && 'case' in data && 'messages' in data
+    setView(ok ? (data as WorkerCaseView) : 'notfound')
     setLoading(false)
   }, [caseId])
 
@@ -32,7 +37,11 @@ export default function CasePage() {
       p_case_id: caseId,
       p_fixed: fixed,
     })
-    if (ok && !fixed) setJustEscalated(true) // optimistic: don't wait for the poll
+    if (ok === false) {
+      setConfirmError(true) // wrong status or unknown UUID — don't pretend
+      return
+    }
+    if (!fixed) setJustEscalated(true) // optimistic: don't wait for the poll
     load()
   }
 
@@ -60,6 +69,12 @@ export default function CasePage() {
       <h1>{t.myReport}</h1>
       <p className="muted small">{company_name}</p>
 
+      {confirmError && (
+        <div className="banner red">
+          Không thể xác nhận. Vui lòng tải lại trang. / Could not confirm — please
+          reload the page.
+        </div>
+      )}
       {escalated && (
         <div className="banner orange">{t.sentToCoop}</div>
       )}

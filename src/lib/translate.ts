@@ -7,6 +7,7 @@ import { translateUrl, publishableKey } from './supabase'
 // controls (2000-char cap, language allowlist) live in the function.
 
 const MAX_CHARS = 2000
+// Keep in sync with the edge function's allowlist and LANGUAGE_OPTIONS.
 const ALLOWED = new Set(['ja', 'vi', 'en', 'ne', 'id', 'tl'])
 
 export async function translateText(

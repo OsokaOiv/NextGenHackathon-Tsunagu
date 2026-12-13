@@ -81,5 +81,4 @@ export const LANGUAGE_OPTIONS: Array<{ code: string; label: string; enabled: boo
   { code: 'ne', label: 'नेपाली (soon)', enabled: false },
   { code: 'id', label: 'Bahasa Indonesia (soon)', enabled: false },
   { code: 'tl', label: 'Filipino (soon)', enabled: false },
-  { code: 'my', label: 'မြန်မာ (soon)', enabled: false },
 ]

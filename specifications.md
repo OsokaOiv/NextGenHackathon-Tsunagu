@@ -27,6 +27,8 @@ the whole set.
 | Critical Review | `specs/07-review.md` | First review; fixes folded into 02–06 |
 | Second Review | `specs/08-review-2.md` | Independent re-review; its fixes folded in too |
 | Final Review | `specs/09-final-review.md` | Research-grounded quality rubric; verdict GO |
+| Code Review | `code-review.md` | Post-build code review (13 findings, all P0/P1 fixed) |
+| Tests | `tests/README.md` | Vitest suite; `npm test` / `test:coverage` |
 
 ## Source material (in this folder)
 
@@ -62,3 +64,13 @@ without pg_cron, the build plan carries a 3–4 h estimate with a scope-cut
 order, and **no case may be closed between the final data reset and the pitch**
 (the 4.7-day KPI has a one-row denominator). **No further review rounds are
 warranted — build.**
+
+## Build status
+
+Phase 1 complete (commit `7ed8dc7`): the app, SQL, and edge function are
+rebuilt. A post-build code review (`code-review.md`, 13 findings) has been
+fixed — all 3 P0s (anon-writable translation, offline form unmount, dashboard
+list/KPI mismatch) and the P1s. A Vitest suite (`tests/`) covers the KPI/seed
+math, worker RPC flows, translation client, and edge-function validation:
+**44 tests, all passing.** KPI math is verified against the exact seed:
+5 open / 2 overdue / ¥990,000 / 4.7 days, with the +¥90k/−¥90k demo deltas.
