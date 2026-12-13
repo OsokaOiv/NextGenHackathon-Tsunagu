@@ -139,7 +139,7 @@ the 4.7-day KPI has a one-row denominator.
 
 ## Never
 
-- Never commit the `service_role` key or Google API key. The translate function
-  reads `Deno.env.get('GOOGLE_TRANSLATE_API_KEY')`; `npm run secret-scan`
-  checks diffs. Rotate the Google key after the event.
+- Never commit the `service_role` key. Translation uses MyMemory (no API
+  key); the contact email lives in the Supabase `MYMEMORY_EMAIL` secret.
+  `npm run secret-scan` checks diffs.
 - Never debug live. "Let me show you the recording."'

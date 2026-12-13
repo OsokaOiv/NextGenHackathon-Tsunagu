@@ -11,7 +11,7 @@ optional custom domain. Full detail: `Guide-A`/`Guide-B` PDFs and
 | GitHub | Free | private repos included |
 | Vercel | Free (Hobby) | enough |
 | Supabase | Free tier | pauses after ~1 week idle → click Restore, no data loss |
-| Google Cloud Translation | Free < 500k chars/month | **requires a credit card on file** |
+| MyMemory translation | Free | **no API key**; 5,000 chars/day anonymous, **50,000 chars/day with the `de` email parameter** |
 | Custom domain | ~¥1,000–1,500/yr | **optional** — `vercel.app` works for the demo |
 
 ## Order (critical path first)
@@ -24,12 +24,12 @@ optional custom domain. Full detail: `Guide-A`/`Guide-B` PDFs and
 - Name `tsunagu`, region **Northeast Asia (Tokyo)**, set + save a DB password
 - Invite at least one teammate to the org (don't let it live in one account)
 
-### 3. Google Cloud key (10 min, during Supabase build / SQL runs) — person A
-- console.cloud.google.com → new project `tsunagu` → **Billing** → link card
-  (free under 500k chars/month; optional ¥1,000 budget alert)
-- Search **Cloud Translation API** → **Enable**
-- **APIs & Services → Credentials → Create credentials → API key** → copy
-- Click the key → **API restrictions → Restrict key → Cloud Translation API** → Save
+### 3. Translation provider (MyMemory — no key needed) — person A
+- Nothing to sign up for. MyMemory is free:
+  - Anonymous: 5,000 chars/day.
+  - With a valid contact email in the `de` parameter: **50,000 chars/day**.
+- Decide which email to use (a team address is fine). You'll paste it into a
+  Supabase secret in step 8. It is sent to MyMemory as the contact address.
 
 ### 4. Run the SQL (10 min) — person A
 Supabase → **SQL Editor** → New query. Paste each file, Run, expect
@@ -79,8 +79,9 @@ Then SQL Editor → run `05_seed.sql` → verify **cases = 9**, **profiles = 3**
   the env vars are missing/misspelled — fix and redeploy.)
 
 ### 8. Translation function (10 min) — person A
-- Supabase → **Edge Functions → Secrets** → name exactly
-  `GOOGLE_TRANSLATE_API_KEY`, value = the Google key
+- Supabase → **Edge Functions → Secrets** → add:
+  - `MYMEMORY_EMAIL` = the email you want MyMemory to use for the 50k/day tier
+  - (optional) `GOOGLE_TRANSLATE_API_KEY` only if you want the Google fallback
 - **Deploy a new function → Via Editor** → name exactly `translate`
 - Delete the sample, paste all of `supabase/functions/translate/index.ts`,
   **Deploy function**
@@ -94,15 +95,16 @@ Then SQL Editor → run `05_seed.sql` → verify **cases = 9**, **profiles = 3**
 
 ### 10. Acceptance test (20 min) — two phones + laptop
 Run all 8 points in `specs/02-product-spec.md` §4. Hard gates:
-- Vietnamese report → Japanese on bocchi's dashboard ≤ 15 s,
+- English or Vietnamese report → Japanese on bocchi's dashboard ≤ 15 s,
   ¥990,000 → ¥1,080,000
-- Japanese reply → Vietnamese on the phone ≤ 10 s
+- Japanese reply → English/Vietnamese on the phone ≤ 10 s
 - **miku on the LIVE site sees exactly 1 case, zero Aichi rows**
 - Negative test: as bocchi, `UPDATE cases SET status='closed'` in the SQL
   editor → RLS must reject
 
-**Immediately after the suite: `99_reset_demo.sql` → `05_seed.sql`.**
-From then until the pitch, nothing that closes a case may run.
+**Immediately after the suite: `99_reset_demo.sql`.** (It truncates and
+re-seeds in one paste.) From then until the pitch, nothing that closes a
+case may run.
 
 ## Optional: custom domain (after the demo works)
 Vercel → Settings → Domains → add domain → registrar DNS:
@@ -115,6 +117,6 @@ Vercel → Settings → Domains → add domain → registrar DNS:
 
 - [ ] GitHub account
 - [ ] Supabase project (Tokyo) — at least one teammate invited
-- [ ] Google Cloud account **with a credit card**
+- [ ] An email address for the MyMemory `de` parameter (50k chars/day)
 - [ ] Two phones for the acceptance test (ideally one iPhone, one Android)
 - [ ] (Optional) a domain + registrar login

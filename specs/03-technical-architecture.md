@@ -56,12 +56,22 @@ inside a subfolder.
 - Path: `supabase/functions/translate/index.ts`, deployed via the Supabase
   dashboard editor, **name exactly `translate`**, **JWT verification OFF**
   (workers are anonymous).
-- Secret: `GOOGLE_TRANSLATE_API_KEY` in Supabase Edge Function secrets.
-  The Google key is API-restricted to Cloud Translation. It must never appear
-  in frontend code, the repo, or chat.
+- Provider: **MyMemory** (free, no API key). Secrets in Supabase Edge
+  Function secrets:
+  - `MYMEMORY_EMAIL` — contact email sent as the `de` parameter. Per
+    MyMemory's usage limits this raises the free quota from 5,000 to
+    **50,000 chars/day**. Required.
+  - `GOOGLE_TRANSLATE_API_KEY` — optional fallback provider; not used.
+- MyMemory constraints:
+  - `q` is capped at **500 bytes per request**. The function chunks longer
+    texts on sentence boundaries (450-byte target) and re-joins them.
+  - `langpair` requires an explicit source; the function defaults to `en`
+    when the caller omits `source`.
+  - 50,000 chars/day is the hard ceiling for a personal project — MyMemory
+    does not whitelist hackathon/personal projects. Keep the input cap.
 - Contract:
   - Request: `POST { text: string, target: "ja" | "vi" | ..., source?: string }`
-  - Response: `{ translatedText: string }`
+  - Response: `{ translatedText: string, provider: "mymemory" }`
   - **Abuse limits (mandatory, this endpoint is unauthenticated):** the
     **meaningful controls are the input cap and the allowlist** — reject
     `text.length > 2000` with 400, reject any `target`/`source` not in
@@ -70,25 +80,17 @@ inside a subfolder.
     isolates cold-start and don't share memory, so the counter resets and
     isn't global — add it only if it's a one-line Map with a 60 s TTL, and
     spend zero debug time on it. The function URL is visible in the browser's
-    network tab — assume it is public. The real security control is the
-    post-event key rotation.
-  - **Rotate the Google key after the event** (add to the Phase 6 checklist).
-    Long-term (roadmap, slide 9): move translation behind an authenticated RPC
-    or a provider with rate limiting.
-  - Implementation: call Google Cloud Translation v2
-    (`https://translation.googleapis.com/language/translate/v2`) with
-    `Deno.env.get('GOOGLE_TRANSLATE_API_KEY')`; pass through Google's error body
-    on failure (Guide A troubleshooting reads the error from Edge Function
-    logs). **No key literal may ever appear in this file** — after every commit
-    that touches it, grep the diff for `AIza`; a committed key lives in GitHub
-    history forever.
+    network tab — assume it is public.
+  - There is no API key to rotate for MyMemory; the contact email is the only
+    secret-ish value, and it is sent to MyMemory as the `de` parameter.
 - Call sites:
   1. Report submitted → translate worker text → store in `cases.description_ja`.
   2. Employer sends reply → translate Japanese reply → store translated body so
      the worker's case page shows it in their language.
-- If translation fails (4xx/5xx/timeout), the case is still created with
-  `description_ja = null`; the dashboard shows the "translation pending" state
-  with a retry (`02` §2.5). Never block the report on Google.
+- If translation fails (provider error, quota, timeout), the case is still
+  created with `description_ja = null`; the dashboard shows the "translation
+  pending" state with a retry (`02` §2.5). Never block the report on
+  translation.
 - If `translated_text` is empty: check function name, JWT toggle, then Logs
   (Guide A troubleshooting table).
 
@@ -115,7 +117,8 @@ waits for a cron tick.
   **whichever URL passed the 7-point test** (`vercel.app` if DNS isn't green
   yet); if DNS greens during rehearsal, regenerate the QR and re-verify it
   scans |
-| Google API key | Google console → A | Supabase Edge Function secret only |
+| MyMemory contact email (`MYMEMORY_EMAIL`) | team decision → A | Supabase
+  Edge Function secret (enables 50k chars/day) |
 
 - Supabase Auth → URL Configuration: Site URL = the custom domain (or the
   `vercel.app` address until DNS is green); Redirect URLs include

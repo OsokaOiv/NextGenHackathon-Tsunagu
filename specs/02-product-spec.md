@@ -170,10 +170,12 @@ slide 6 is a roadmap claim; two of the six are built.
 **Translation**
 - Worker text → Japanese for the employer; employer reply → worker's language.
 - Six worker languages are claimed on slide 6; the demo only exercises
-  **English ↔ Japanese**. Google Cloud Translation, called from the
+  **English and Vietnamese → Japanese**. MyMemory (free; `de` email parameter
+for 50k chars/day), called from the
   `translate` edge function (`03-technical-architecture.md`).
 - Workers are not logged in, so the edge function runs with JWT verification
-  **off**. The Google key is a Supabase secret, never in the frontend.
+  **off**. The MyMemory contact email is a Supabase secret, never in the
+  frontend.
 
 ---
 

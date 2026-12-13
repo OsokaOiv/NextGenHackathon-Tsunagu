@@ -49,8 +49,9 @@ the whole set.
 - The dashboard's **¥990,000 at risk** = 5 open (2 overdue) + 2 awaiting worker
   confirmation: 2×¥270k + 5×¥90k. The KPI label says "open + awaiting
   confirmation" and the math is auditable on stage.
-- Secrets (`service_role` key, Google API key) live only in Supabase/Vercel dashboards.
-  Never in the repo, never in chat, never in these specs.
+- Secrets (`service_role` key, MyMemory contact email) live only in
+  Supabase/Vercel dashboards. Never in the repo, never in chat, never in
+  these specs.
 
 ## Review status
 

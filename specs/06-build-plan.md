@@ -62,10 +62,9 @@ Follow Guide A exactly, substituting generated files for "the zip":
 - [ ] (✔ skip if verified in Phase 0) Supabase project, Tokyo; run SQL in order
 - [ ] (✔) 3 auth users, Auto Confirm, throwaway password; run `05_seed.sql`;
       verify `cases` = 9 rows, `profiles` = 3 rows
-- [ ] Google Cloud: project, billing, enable Cloud Translation, API key
-      restricted to Cloud Translation, optional ¥1,000 budget alert
-- [ ] Supabase: secret `GOOGLE_TRANSLATE_API_KEY`; deploy `translate` via
-      editor; **JWT verification off**
+- [ ] Decide the team email for the MyMemory `de` parameter (50k/day)
+- [ ] Supabase: secret `MYMEMORY_EMAIL` (the email); deploy `translate` via
+      editor; **JWT verification off**. No Google key needed.
 - [ ] Hand off URL + publishable key + logins to B; logins to C
 
 ## Phase 3 — Deploy (person B, Claude on call)
@@ -123,8 +122,8 @@ Per `05-pitch-and-demo.md`:
 - [ ] Record the 2-minute backup video (screen + phone camera); copy to two
   laptops
 - [ ] Final reset before going on stage
-- [ ] After the event: **rotate the Google Translate API key** (the endpoint
-      was public all day)
+- [ ] After the event: nothing to rotate for MyMemory (no API key). If a
+      Google fallback key was added, rotate it; the endpoint was public all day
 
 ## Final "done when" (from the guides)
 

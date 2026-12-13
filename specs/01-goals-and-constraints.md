@@ -31,12 +31,14 @@ from the zip," it now means "generate it from the spec." This affects:
 - **No-code runbooks still hold:** the A and B steps happen in web dashboards
   (Supabase, Google Cloud, GitHub, Vercel, registrar). Code is written locally by
   Claude and pushed to GitHub by a human.
-- **Free tiers only:** Supabase free, Vercel Hobby, Google Cloud Translation free
-  under 500k chars/month (needs a credit card on file). A domain must exist or be
-  bought (any cheap `.com`/`.app`/`.work`).
-- **Secrets:** the Google API key lives only in Supabase Edge Function secrets;
-  the Supabase `service_role` key is never used or shared; only the Project URL and
-  publishable key go to the frontend (as `VITE_` env vars).
+- **Free tiers only:** Supabase free, Vercel Hobby, MyMemory translation free
+  (no API key; 5,000 chars/day anonymous, **50,000 chars/day** with the `de`
+  contact-email parameter). A domain must exist or be bought (any cheap
+  `.com`/`.app`/`.work`).
+- **Secrets:** the MyMemory contact email (`MYMEMORY_EMAIL`) lives only in
+  Supabase Edge Function secrets; the Supabase `service_role` key is never
+  used or shared; only the Project URL and publishable key go to the frontend
+  (as `VITE_` env vars).
 - **Stack is fixed by the guides:** Supabase (Postgres + Auth + Realtime + Edge
   Functions), Vite frontend, Vercel hosting. Do not substitute.
 - **Content rules from Guide C:** one message per slide, mostly white, one main
