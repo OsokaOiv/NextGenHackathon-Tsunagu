@@ -1,148 +1,194 @@
 # Tsunagu
 
-**Every problem heard. Fixed in 7 days.**
+> **Every problem heard. Fixed in 7 days.**
 
-Tsunagu is a no-app web tool for foreign factory workers in Japan. A worker scans
-a QR code and reports a workplace problem in English or Vietnamese —
-anonymously if they want. The employer sees it in Japanese with an owner, a
-48-hour reply deadline and a 7-day fix deadline. **Only the worker can close a
-case**: "yes, fixed" closes it; "no, not fixed" escalates it to the
-cooperative. Workers never pay.
+Tsunagu is a no-app web tool that helps foreign factory workers in Japan report
+workplace problems in their own language, gives employers a deadline to fix
+them, and leaves the worker in control of closing the case.
 
-- **Live:** https://tsunagu-jet.vercel.app
-- **Worker report link:** https://tsunagu-jet.vercel.app/r/aichi-parts
-- **Repo:** https://github.com/OsokaOiv/NextGenHackathon-Tsunagu
+A worker scans a QR code and submits a report in English or Vietnamese —
+anonymously if they prefer. The employer sees it in Japanese with an owner and
+clear reply/fix deadlines. **Only the worker can close a case.** "Yes, fixed"
+closes it; "No, not fixed" escalates it to the cooperative. Workers never pay.
 
-## What it does
+Built for the **NextGen Hackathon**.
+
+**[Live app](https://tsunagu-jet.vercel.app)** ·
+**[Worker report link](https://tsunagu-jet.vercel.app/r/aichi-parts)** ·
+**[Demo video](docs/media/DemoVideoTsunagu.mkv)** ·
+**[Documentation](docs/README.md)**
+
+---
+
+## The core loop
+
+```
+Worker scans QR ──▶ reports a problem (no login, own language, anonymous OK)
+      │
+      ▼
+Case created ──▶ translated to Japanese ──▶ employer dashboard
+      │                                        │
+      │                              owner + 48h reply / 7-day fix deadline
+      │                                        │
+      │                              employer replies (Japanese)
+      ▼                                        ▼
+Worker's secret case link ◀── sees the reply in their own language
+      │
+      ├── "Yes, fixed"      ──▶ case closes; money-at-risk drops
+      └── "No, not fixed"   ──▶ case escalates to the cooperative
+```
+
+The important invariant: an employer can mark a case fixed, but **cannot close
+or escalate it**. That right belongs to the worker alone.
+
+## Screens
 
 | Screen | URL | Who |
 |---|---|---|
 | Landing | `/` | anyone |
 | Report a problem | `/r/:companySlug` | worker — no login, no app |
-| My case (secret link) | `/c/:caseId` | worker — bookmark it, no account |
+| My case (secret link) | `/c/:caseId` | worker — bookmarkable, no account |
 | Login | `/login` | employer / cooperative |
-| Dashboard | `/dashboard` | employer — live KPI, cases, replies |
+| Dashboard | `/dashboard` | employer — live KPIs, cases, replies |
 | Cooperative | `/coop` | cooperative — escalated cases |
 | QR poster | `/qr` | printable poster for the factory wall |
 
-The loop: report (English or Vietnamese) → Japanese translation → employer
-replies / marks fixed → worker confirms. A rejected fix escalates to the
-cooperative. The language picker switches the whole worker UI, not just the
-translation target.
+The language picker switches the whole worker UI, not just the translation
+target. The demo ships with **English and Vietnamese**, both translating to
+Japanese.
 
-## Stack
+## What makes it interesting
 
-Vite + React + TypeScript · Supabase (Postgres, Auth, Realtime, Edge Functions) ·
-Vercel. `vercel.json` at the repo root is required (SPA fallback).
+- **Anonymous by design.** Workers never create an account. A secret case link
+  is their identity; Postgres RLS and guarded RPCs enforce what each role can
+  read and write.
+- **Worker-owned closure.** The database, not the UI, guarantees that only the
+  worker can confirm a fix or escalate. Employers cannot close cases even with
+  direct SQL.
+- **One source of truth for KPIs.** Money-at-risk and average time-to-fix are
+  computed in SQL (`get_kpis()`), so the dashboard, the demo narrative, and the
+  tests all use the same math.
+- **Translation that never blocks the report.** The browser calls MyMemory
+  first, falls back to a Supabase edge function, and finally shows the original
+  text with a "translation pending" retry state. A failed translation never
+  loses the worker's report.
+- **Built for unreliable venue Wi-Fi.** The report form stays mounted offline
+  with submit disabled, and dashboards poll every 10 seconds with Realtime as a
+  best-effort bonus.
+- **Security-minded from the start.** `service_role` never enters the repo; a
+  secret-scan script checks diffs, and RLS is the real security boundary.
 
-## Live setup
+## Tech stack
 
-| Service | Value |
+| Layer | Choice |
 |---|---|
-| Vercel | project `tsunagu`, Production env vars set |
-| Supabase | project `yguqnvnttznkfupzasbt` (Tokyo) |
-| Demo logins | `bocchi@`, `miku@`, `teto@tsunagu.demo` (shared throwaway password) |
+| Frontend | React 18 + TypeScript + Vite |
+| Backend | Supabase — Postgres, Auth, Realtime, Edge Functions |
+| Translation | MyMemory in the browser, edge function as fallback |
+| Hosting | Vercel (SPA fallback via `vercel.json`) |
+| Testing | Vitest + Testing Library + jsdom |
 
-### Run locally
+## Getting started
 
 ```sh
+git clone https://github.com/OsokaOiv/NextGenHackathon-Tsunagu.git
+cd NextGenHackathon-Tsunagu
+
 npm install
-cp .env.example .env.local   # fill in the two VITE_ values
-npm run dev                  # http://localhost:5173
-npm test                     # 70 tests
-npm run build                # production build
-npm run secret-scan          # check for leaked keys
+cp .env.example .env.local     # PowerShell: Copy-Item .env.example .env.local
+# fill in VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY
+
+npm run dev                    # http://localhost:5173
 ```
 
-Without `.env.local` the app renders a "not connected" state — expected.
+Without `.env.local` the app renders a "not connected" state — that is
+expected, not a crash.
 
-### Deploy
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the Vite dev server |
+| `npm test` | Run the Vitest suite |
+| `npm run test:coverage` | Run tests with V8 coverage |
+| `npm run build` | Type-check and build for production |
+| `npm run secret-scan` | Check the diff for leaked keys |
+| `npm run build:reset` | Regenerate the normal demo reset SQL |
+
+For a zero-to-live setup (new Supabase project, demo users, translation
+secret, Vercel deploy), follow **[docs/SETUP.md](docs/SETUP.md)**.
+
+## Demo accounts
+
+| Login | Role | What they see |
+|---|---|---|
+| `bocchi@tsunagu.demo` | employer, Aichi Parts (on stage) | 5 open / 2 overdue / ¥990,000 at risk / 4.7 days |
+| `miku@tsunagu.demo` | employer, Toyohashi Metal | exactly 1 case; zero Aichi rows |
+| `teto@tsunagu.demo` | cooperative | exactly 1 escalated case |
+
+The demo accounts share a throwaway password that is **not committed to the
+repo**; it is shared with demo operators separately.
+
+## Project structure
+
+```
+.
+├─ src/                    React app (pages, components, translation client)
+├─ sql/                    Schema, RPCs, RLS, seeds, resets (run in order)
+├─ supabase/functions/     `translate` edge function
+├─ tests/                  Vitest suite
+├─ scripts/                Reset builders, secret scan, Vercel setup
+├─ docs/                   Setup, specifications, guides, reviews, video
+├─ vercel.json             SPA rewrite — required or /dashboard 404s
+└─ README.md
+```
+
+## Testing
+
+```sh
+npm test
+```
+
+The suite covers KPI/seed math, the worker report and confirmation flows,
+CaseRow behaviour, and translation validation. There are 74 tests across 6
+files: 68 pass, and 6 legacy assertions in `tests/lib/translate.test.ts` still
+target the old edge-function-only translation path. That gap is documented in
+[docs/notes/FIXES-2-translation-and-replies.md](docs/notes/FIXES-2-translation-and-replies.md)
+and does not affect the app build or the live demo.
+
+## Documentation
+
+| Document | What it covers |
+|---|---|
+| [Documentation index](docs/README.md) | Map of every doc in the repo |
+| [Setup guide](docs/SETUP.md) | Zero-to-live demo setup |
+| [Specifications](docs/specifications.md) | Product, architecture, data model, build plan |
+| [Backend guide](docs/guides/Guide-A-Backend-setup.pdf) | Supabase and translation runbook |
+| [Deploy guide](docs/guides/Guide-B-Deploy-domain-phone-test.pdf) | GitHub, Vercel, DNS, phone test |
+| [Pitch & demo guide](docs/guides/Guide-C-Pitch-and-demo.pdf) | Deck plan and 3-minute demo script |
+| [Code review](docs/reviews/code-review.md) | Pre-demo review and fixes |
+| [Coverage review](docs/reviews/coverage-review.md) | What the tests do and do not cover |
+
+## Deployment
+
+The app is deployed on Vercel. `vercel.json` must stay at the repository root
+(it rewrites all routes to `index.html` for the SPA).
 
 ```sh
 npm run secret-scan && npm test
-git add -A && git commit -m "…" && git push origin main
-vercel --prod --yes          # NOT automatic: git connect is not configured
+npm run build
+vercel --prod --yes
 ```
 
-Env vars live in Vercel (Production). To update from `.env.local`:
-`npm run setup:vercel`, then redeploy. `.npmrc` pins `legacy-peer-deps=true`
-(jest-dom@8 peer conflict with vitest@1.x); do not remove it.
+Environment variables (`VITE_SUPABASE_URL`,
+`VITE_SUPABASE_PUBLISHABLE_KEY`) live in the Vercel project settings. The
+full deployment runbook is in
+[docs/guides/Guide-B-Deploy-domain-phone-test.pdf](docs/guides/Guide-B-Deploy-domain-phone-test.pdf).
 
-## Database
+## Security notes
 
-SQL lives in `sql/`, numbered in run order. Three reset modes:
-
-**Normal pre-demo reset (keeps logins) — one paste:**
-```
-99_reset_demo.sql
-```
-
-It truncates cases/messages and immediately re-seeds the 9 cases + 2 messages.
-Expected counts: `auth_users=3, profiles=3, cases=9, messages=2`.
-
-**Clean slate (schema + data) — one paste:**
-```
-00_clean_slate.sql
-```
-
-**Empty demo — working app, zero cases (nothing you cannot close):**
-```
-11_empty_demo.sql
-```
-
-`11_empty_demo.sql` keeps the logins, companies, and worker picker, but empties
-`cases` and `messages`. Use it when you want to create every case yourself.
-Expected counts: `auth_users=3, profiles=3, cases=0, messages=0`.
-
-All three are generated from the source files:
-
-```sh
-npm run build:reset   # regenerate 99_reset_demo.sql
-npm run build:clean   # regenerate 00_clean_slate.sql
-npm run build:empty   # regenerate 11_empty_demo.sql
-```
-
-`00_clean_slate.sql` drops all tables/functions/policies, rebuilds schema, RPCs,
-RLS, grants, realtime, repairs profiles, and seeds the 9 demo cases (if the 3
-auth users exist). Auth users survive both scripts. If a login was
-deleted/recreated, run `10_recreate_user.sql` afterwards.
-
-**After any reset that touches cases:** don't close a case before the pitch —
-the 4.7-day KPI has a one-row denominator.
-
-### Demo logins
-
-| login | role | sees |
-|---|---|---|
-| `bocchi@tsunagu.demo` | employer, Aichi Parts (on stage) | 5 open / 2 overdue / ¥990,000 / 4.7 days |
-| `miku@tsunagu.demo` | employer, Toyohashi Metal | exactly 1 case, zero Aichi rows |
-| `teto@tsunagu.demo` | cooperative | exactly 1 escalated case |
-
-### SQL file map
-
-| File | Purpose |
-|---|---|
-| `00_clean_slate.sql` | drop + rebuild + seed everything (generated) |
-| `01_schema.sql` | tables, RLS, grants |
-| `02_worker_functions.sql` | anonymous worker RPCs |
-| `03_escalation.sql` | `run_escalation()` + optional pg_cron |
-| `04_dashboard.sql` | `get_kpis()` — single source of KPI math |
-| `05_seed.sql` | 9 demo cases + 3 profiles |
-| `06_realtime.sql` | Realtime publication |
-| `07_repair_profiles.sql` | diagnose/repair missing profiles |
-| `08_diag_whoami.sql` | whoami() session diagnostic |
-| `09_grants.sql` | table grants (fixes 42501) |
-| `10_recreate_user.sql` | re-link profiles after recreating an auth user |
-| `99_reset_demo.sql` | truncate + re-seed for a normal demo reset |
-| `11_empty_demo.sql` | working app, zero cases (nothing you cannot close) |
-| `12_worker_comments.sql` | worker comment RPC (apply to existing DBs) |
-
-## Never
-
-- Never commit the `service_role` key. Translation uses MyMemory (no API
-  key); the contact email lives in the Supabase `MYMEMORY_EMAIL` secret.
-  `npm run secret-scan` checks diffs.
-- Never debug live. "Let me show you the recording."'
-
-## Slide Deck
-- https://www.canva.com/design/DAHdlY-rXOU/0e2bbA032uX9dlFsDaQLyw/edit
+- **RLS is the security boundary**, not the UI. Employers can neither close nor
+  escalate cases; worker-facing RPCs are narrowly scoped.
+- **Never commit `service_role`.** Translation uses MyMemory and needs no API
+  key; the optional contact email lives in a Supabase secret.
+- `npm run secret-scan` checks the current diff for leaked credentials.
+- If a Supabase login is deleted and recreated, run
+  `sql/10_recreate_user.sql` to re-link its profile.

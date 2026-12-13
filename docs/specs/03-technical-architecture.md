@@ -1,7 +1,7 @@
 # 03 — Technical Architecture
 
 Back to the map: `../specifications.md`. Screens/behavior: `02-product-spec.md`.
-Schema: `04-data-model.md`. Deploy runbook: `../Guide-B-Deploy-domain-phone-test.pdf`.
+Schema: `04-data-model.md`. Deploy runbook: `../guides/Guide-B-Deploy-domain-phone-test.pdf`.
 
 Stack is fixed by the guides: **Vite frontend + Supabase (Postgres, Auth, Realtime,
 Edge Functions) + Vercel**. No substitutions. The original code is lost; this file

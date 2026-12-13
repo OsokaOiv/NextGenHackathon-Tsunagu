@@ -1,7 +1,7 @@
 # 05 — Pitch & Demo
 
 Back to the map: `../specifications.md`. Full slide plan and demo script:
-`../Guide-C-Pitch-and-demo.pdf`. Old scripts + Q&A: `../tsunagu-scripts-qa.pdf`.
+`../guides/Guide-C-Pitch-and-demo.pdf`. Old scripts + Q&A: `../archive/tsunagu-scripts-qa.pdf`.
 
 ## Which story wins
 

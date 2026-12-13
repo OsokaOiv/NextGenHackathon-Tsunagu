@@ -27,15 +27,15 @@ the whole set.
 | Critical Review | `specs/07-review.md` | First review; fixes folded into 02–06 |
 | Second Review | `specs/08-review-2.md` | Independent re-review; its fixes folded in too |
 | Final Review | `specs/09-final-review.md` | Research-grounded quality rubric; verdict GO |
-| Code Review | `code-review.md` | Post-build code review (13 findings, all P0/P1 fixed) |
-| Tests | `tests/README.md` | Vitest suite; `npm test` / `test:coverage` |
+| Code Review | `reviews/code-review.md` | Post-build code review (13 findings, all P0/P1 fixed) |
+| Tests | `../tests/README.md` | Vitest suite; `npm test` / `test:coverage` |
 
 ## Source material (in this folder)
 
-- `Guide-A-Backend-setup.pdf` — backend runbook (Supabase, translation, security checks)
-- `Guide-B-Deploy-domain-phone-test.pdf` — deploy runbook (GitHub, Vercel, DNS, phone test)
-- `Guide-C-Pitch-and-demo.pdf` — pitch deck plan + 3-minute demo script
-- `tsunagu-scripts-qa.pdf` — **old** pitch scripts + 30-question Q&A. Reference for tone
+- `guides/Guide-A-Backend-setup.pdf` — backend runbook (Supabase, translation, security checks)
+- `guides/Guide-B-Deploy-domain-phone-test.pdf` — deploy runbook (GitHub, Vercel, DNS, phone test)
+- `guides/Guide-C-Pitch-and-demo.pdf` — pitch deck plan + 3-minute demo script
+- `archive/tsunagu-scripts-qa.pdf` — **old** pitch scripts + 30-question Q&A. Reference for tone
   and question coverage only. Its story is superseded (see `specs/05-pitch-and-demo.md` § Sources).
 
 ## Non-negotiable facts (true everywhere)
@@ -78,7 +78,7 @@ warranted — build.**
 ## Build status
 
 Phase 1 complete (commit `7ed8dc7`): the app, SQL, and edge function are
-rebuilt. A post-build code review (`code-review.md`, 13 findings) has been
+rebuilt. A post-build code review (`reviews/code-review.md`, 13 findings) has been
 fixed — all 3 P0s (anon-writable translation, offline form unmount, dashboard
 list/KPI mismatch) and the P1s. A Vitest suite (`tests/`) covers the KPI/seed
 math, worker RPC flows, translation client, and edge-function validation:

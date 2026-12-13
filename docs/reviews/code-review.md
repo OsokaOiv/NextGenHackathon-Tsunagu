@@ -1,6 +1,6 @@
 # Tsunagu — Code Review (read-only, pre-demo)
 
-> Against `specs/02` `03` `04` and `specifications.md`. Ranked by on-stage impact.
+> Against `../specs/02` `03` `04` and `../specifications.md`. Ranked by on-stage impact.
 
 ## P0 — breaks demo or security
 

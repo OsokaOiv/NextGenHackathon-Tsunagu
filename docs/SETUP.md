@@ -1,8 +1,9 @@
 # SETUP — zero to live demo
 
 For a team starting with **no accounts**. Everything is free except the
-optional custom domain. Full detail: `Guide-A`/`Guide-B` PDFs and
-`specs/06-build-plan.md`. This file is the short path.
+optional custom domain. Full detail: `guides/Guide-A-Backend-setup.pdf`,
+`guides/Guide-B-Deploy-domain-phone-test.pdf`, and `specs/06-build-plan.md`.
+This file is the short path.
 
 ## Costs
 
