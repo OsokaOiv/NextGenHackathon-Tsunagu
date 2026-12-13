@@ -6,13 +6,42 @@ import type { WorkerCaseView } from '../lib/types'
 
 // /c/:caseId — the worker's secret link. No login. The UUID is the only key.
 // Demo case 11111111-… is public by design (it sits on a slide).
+function LanguageToggle({
+  lang,
+  onChange,
+}: {
+  lang: keyof typeof strings
+  onChange: (l: keyof typeof strings) => void
+}) {
+  return (
+    <div style={{ display: 'flex', gap: 8, margin: '8px 0' }}>
+      {(['en', 'vi'] as const).map((code) => (
+        <button
+          key={code}
+          className={`btn ${lang === code ? 'btn-primary' : 'btn-outline'}`}
+          style={{ minHeight: 32, padding: '4px 12px', fontSize: 13 }}
+          onClick={() => onChange(code)}
+        >
+          {code === 'en' ? 'English' : 'Tiếng Việt'}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export default function CasePage() {
   const { caseId } = useParams<{ caseId: string }>()
-  const t = strings.en
+  // Start from the case's own language once loaded; the worker can switch.
+  const [langOverride, setLangOverride] = useState<keyof typeof strings | null>(null)
   const [view, setView] = useState<WorkerCaseView | null | 'notfound'>(null)
   const [loading, setLoading] = useState(true)
   const [justEscalated, setJustEscalated] = useState(false)
   const [confirmError, setConfirmError] = useState(false)
+
+  const caseLang = view && view !== 'notfound' ? view.case.original_lang : 'en'
+  const lang: keyof typeof strings =
+    langOverride ?? (caseLang === 'vi' ? 'vi' : 'en')
+  const t = strings[lang]
 
   const load = useCallback(async () => {
     if (!supabase || !caseId) return
@@ -57,6 +86,7 @@ export default function CasePage() {
     return (
       <div className="container">
         <div className="banner gray">{t.caseNotFound}</div>
+        <LanguageToggle lang={lang} onChange={setLangOverride} />
       </div>
     )
   }
@@ -68,13 +98,11 @@ export default function CasePage() {
     <div className="container">
       <h1>{t.myReport}</h1>
       <p className="muted small">{company_name}</p>
+      <LanguageToggle lang={lang} onChange={setLangOverride} />
       <p className="small muted">🔖 {t.bookmarkHint}</p>
 
       {confirmError && (
-        <div className="banner red">
-          Không thể xác nhận. Vui lòng tải lại trang. / Could not confirm — please
-          reload the page.
-        </div>
+        <div className="banner red">{t.confirmError}</div>
       )}
       {escalated && (
         <div className="banner orange">{t.sentToCoop}</div>

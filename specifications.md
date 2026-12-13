@@ -70,8 +70,9 @@ warranted — build.**
 - App: https://tsunagu-jet.vercel.app
 - Worker report link: https://tsunagu-jet.vercel.app/r/aichi-parts
 - Repo: https://github.com/OsokaOiv/NextGenHackathon-Tsunagu
-- Demo language is **English → Japanese** (the original Vietnamese strings
-  were removed when the team switched the demo).
+- Demo languages are **English and Vietnamese**, both translating to Japanese.
+  The language picker switches the whole worker UI, not just the translation
+  target.
 
 ## Build status
 

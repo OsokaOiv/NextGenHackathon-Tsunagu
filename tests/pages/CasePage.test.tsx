@@ -24,7 +24,7 @@ function makeView(overrides: Record<string, unknown> = {}) {
       worker_id: 'worker-1',
       category: 'dorm',
       description_original: 'The bathroom tap is leaking.',
-      original_lang: 'vi',
+      original_lang: 'en',
       description_ja: 'The bathroom tap is leaking.',
       status: 'fixed_pending_confirmation',
       owner: 'Tanaka',
@@ -43,7 +43,7 @@ function makeView(overrides: Record<string, unknown> = {}) {
         author: 'worker',
         body_original: 'The bathroom tap is leaking.',
         body_translated: 'The bathroom tap is leaking.',
-        lang: 'vi',
+        lang: 'en',
         created_at: new Date(Date.now() - 3 * 86400000).toISOString(),
       },
       {

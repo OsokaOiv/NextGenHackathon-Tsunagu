@@ -3,10 +3,11 @@
 **Every problem heard. Fixed in 7 days.**
 
 Tsunagu is a no-app web tool for foreign factory workers in Japan. A worker scans
-a QR code and reports a workplace problem in plain English — anonymously if they
-want. The employer sees it in Japanese with an owner, a 48-hour reply deadline
-and a 7-day fix deadline. **Only the worker can close a case**: "yes, fixed"
-closes it; "no, not fixed" escalates it to the cooperative. Workers never pay.
+a QR code and reports a workplace problem in English or Vietnamese —
+anonymously if they want. The employer sees it in Japanese with an owner, a
+48-hour reply deadline and a 7-day fix deadline. **Only the worker can close a
+case**: "yes, fixed" closes it; "no, not fixed" escalates it to the
+cooperative. Workers never pay.
 
 - **Live:** https://tsunagu-jet.vercel.app
 - **Worker report link:** https://tsunagu-jet.vercel.app/r/aichi-parts
@@ -24,8 +25,10 @@ closes it; "no, not fixed" escalates it to the cooperative. Workers never pay.
 | Cooperative | `/coop` | cooperative — escalated cases |
 | QR poster | `/qr` | printable poster for the factory wall |
 
-The loop: report → English-to-Japanese translation → employer replies /
-marks fixed → worker confirms. A rejected fix escalates to the cooperative.
+The loop: report (English or Vietnamese) → Japanese translation → employer
+replies / marks fixed → worker confirms. A rejected fix escalates to the
+cooperative. The language picker switches the whole worker UI, not just the
+translation target.
 
 ## Stack
 
@@ -74,9 +77,9 @@ SQL lives in `sql/`, numbered in run order. Two modes:
 99_reset_demo.sql  →  05_seed.sql
 ```
 
-**Clean slate (wipes everything except logins):**
+**Clean slate (wipes everything except logins) — one paste to a working demo:**
 ```
-00_clean_slate.sql  →  05_seed.sql  [→ 10_recreate_user.sql if you recreated a user]
+00_clean_slate.sql
 ```
 
 `00_clean_slate.sql` is generated from the source files:
@@ -86,8 +89,10 @@ node scripts/build-clean-slate.mjs
 ```
 
 It drops all tables/functions/policies, rebuilds schema, RPCs, RLS, grants,
-realtime, and repairs profiles. Auth users survive. Use it after a messy test
-session; use `99_reset_demo.sql` for normal rehearsals.
+realtime, repairs profiles, and **seeds the 9 demo cases** (if the 3 auth
+users exist). Auth users survive. Use it after a messy test session; use
+`99_reset_demo.sql` for normal rehearsals. If a login was deleted/recreated,
+run `10_recreate_user.sql` afterwards.
 
 **After any reset that touches cases:** don't close a case before the pitch —
 the 4.7-day KPI has a one-row denominator.
@@ -104,7 +109,7 @@ the 4.7-day KPI has a one-row denominator.
 
 | File | Purpose |
 |---|---|
-| `00_clean_slate.sql` | drop + rebuild everything (generated) |
+| `00_clean_slate.sql` | drop + rebuild + seed everything (generated) |
 | `01_schema.sql` | tables, RLS, grants |
 | `02_worker_functions.sql` | anonymous worker RPCs |
 | `03_escalation.sql` | `run_escalation()` + optional pg_cron |

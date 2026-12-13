@@ -190,14 +190,16 @@ function CaseDetail({
   async function sendReply() {
     if (!supabase || !reply.trim()) return
     setSending(true)
-    // Translate first; if Google fails, store with a null translation and the
-    // worker page falls back to the Japanese original.
-    const en = await translateText(reply.trim(), 'en', 'ja')
+    // Translate into the worker's language (English or Vietnamese); if Google
+    // fails, store null and the worker page falls back to the Japanese
+    // original. The case's original_lang drives the target.
+    const target = c.original_lang === 'vi' ? 'vi' : 'en'
+    const translated = await translateText(reply.trim(), target, 'ja')
     await supabase.from('messages').insert({
       case_id: c.id,
       author: 'employer',
       body_original: reply.trim(),
-      body_translated: en,
+      body_translated: translated,
       lang: 'ja',
     })
     if (c.status === 'open') {

@@ -19,7 +19,8 @@ Answer these before building; each blocks or de-risks something:
 3. **Deck:** where is the current "Tsunagu Pitch" deck (Guide C says duplicate
    it)? The folder only has PDFs.
 4. **Names:** the two speakers' real names (old script uses placeholders A/B).
-5. **Labels:** the demo runs English → Japanese; Vietnamese strings were removed.
+5. **Labels:** the demo supports English and Vietnamese → Japanese; the
+   language picker switches the whole worker UI.
 6. **Framework:** React+TS (assumed in `03`) or does anyone have a strong
    preference? No guide depends on it.
 

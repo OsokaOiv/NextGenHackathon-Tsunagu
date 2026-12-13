@@ -1,6 +1,9 @@
 // UI strings for the worker-facing pages.
-// v1 ships exactly one language pair: English → Japanese. The other five
-// languages claimed on slide 6 are roadmap.
+// v1 ships two real languages: English and Vietnamese. The other four
+// claimed on slide 6 are roadmap. Both are written for the worker; the
+// employer dashboard is Japanese/English-facing.
+// Vietnamese strings were restored when the team needed a language they
+// could navigate themselves.
 
 export interface Strings {
   languageLabel: string
@@ -22,6 +25,7 @@ export interface Strings {
   replyFromEmployer: string
   loading: string
   submitError: string
+  confirmError: string
 }
 
 const en: Strings = {
@@ -44,17 +48,41 @@ const en: Strings = {
   replyFromEmployer: 'Reply from the employer',
   loading: 'Loading…',
   submitError: 'Could not send the report. Please try again.',
+  confirmError: 'Could not confirm — please reload the page.',
 }
 
-export const strings = { en }
+const vi: Strings = {
+  languageLabel: 'Ngôn ngữ',
+  whoAreYou: 'Bạn là ai?',
+  anonymous: 'Ẩn danh (không ghi tên)',
+  describeProblem: 'Vấn đề của bạn là gì?',
+  describeLabel: 'Mô tả vấn đề',
+  describePlaceholder: 'Hãy mô tả vấn đề bằng tiếng Việt…',
+  submit: 'Gửi báo cáo',
+  offline: 'Bạn đang ngoại tuyến. Vui lòng kết nối mạng.',
+  bookmarkHint: 'Hãy lưu trang này lại (bookmark) để xem trả lời.',
+  myReport: 'Báo cáo của tôi',
+  waitingEmployer: 'Đang chờ công ty trả lời…',
+  translationPending: 'Đang dịch…',
+  caseNotFound: 'Không tìm thấy báo cáo.',
+  yesFixed: 'Có, đã xong',
+  noNotFixed: 'Không, chưa xong',
+  sentToCoop: 'Đã chuyển đến nghiệp đoàn (cooperative).',
+  replyFromEmployer: 'Trả lời từ công ty',
+  loading: 'Đang tải…',
+  submitError: 'Gửi không thành công. Vui lòng thử lại.',
+  confirmError: 'Không thể xác nhận. Vui lòng tải lại trang.',
+}
+
+export const strings = { en, vi }
 
 export type Lang = keyof typeof strings
 
-// v1 language options on the report form. One real option; the rest are
-// disabled placeholders so the picker communicates the roadmap honestly.
+// v1 language options on the report form. English and Vietnamese are real;
+// the rest are disabled placeholders so the picker communicates the roadmap.
 export const LANGUAGE_OPTIONS: Array<{ code: string; label: string; enabled: boolean }> = [
   { code: 'en', label: 'English', enabled: true },
-  { code: 'vi', label: 'Tiếng Việt (soon)', enabled: false },
+  { code: 'vi', label: 'Tiếng Việt', enabled: true },
   { code: 'ne', label: 'नेपाली (soon)', enabled: false },
   { code: 'id', label: 'Bahasa Indonesia (soon)', enabled: false },
   { code: 'tl', label: 'Filipino (soon)', enabled: false },

@@ -239,6 +239,41 @@ describe('Report page', () => {
     expect(submit).toBeDisabled()
   })
 
+  it('switches the form language to Vietnamese and submits lang=vi', async () => {
+    const user = userEvent.setup()
+    mockRpc.mockImplementation((fn: string) => {
+      if (fn === 'get_roster') {
+        return Promise.resolve({
+          data: { company: { id: 'c1', name: 'Aichi Parts' }, workers: [] },
+        })
+      }
+      if (fn === 'submit_report') return Promise.resolve({ data: 'case-vi' })
+      return Promise.resolve({ data: null })
+    })
+    renderReport()
+    await waitFor(() =>
+      expect(screen.getByText('What is the problem?')).toBeInTheDocument(),
+    )
+
+    await user.click(screen.getByText('Tiếng Việt'))
+
+    // UI strings switch to Vietnamese
+    expect(screen.getByText('Vấn đề của bạn là gì?')).toBeInTheDocument()
+    expect(screen.getByText('Ẩn danh (không ghi tên)')).toBeInTheDocument()
+
+    await user.type(
+      screen.getByPlaceholderText(/Hãy mô tả vấn đề/i),
+      'Kiểm tra ngôn ngữ',
+    )
+    await user.click(screen.getByText('Ẩn danh (không ghi tên)'))
+    await user.click(screen.getByRole('button', { name: /Gửi báo cáo/i }))
+
+    await waitFor(() => {
+      const call = mockRpc.mock.calls.find(([fn]) => fn === 'submit_report')
+      expect(call?.[1]).toMatchObject({ p_lang: 'vi', p_text: 'Kiểm tra ngôn ngữ' })
+    })
+  })
+
   it('shows error banner on submit failure', async () => {
     const user = userEvent.setup()
     mockRpc.mockImplementation((fn: string) => {

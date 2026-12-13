@@ -37,7 +37,7 @@ stay-intent). Anything else gets dropped, not invented.
    text. "Scan it: you are a worker now."
 6. **How it works.** 5 boxes: phone web page (no app, no login, secret case
    link) → employer dashboard → Supabase with row-level security → Google
-   Translate (roadmap: 6 worker languages; **today: English ↔ Japanese**)
+   Translate (roadmap: 6 worker languages; **today: English + Vietnamese → Japanese**)
    → auto-escalation every 5 min. "No ID documents stored (APPI)."
 7. **Cooperatives pay; workers never pay.** Buyer: cooperatives (kumiai) +
    registered support organisations. ¥2,500/worker/month bundled into member
@@ -100,7 +100,7 @@ live.** Rehearse twice aiming for 2:45; record the backup video (laptop screen
   - **"How is ¥ at risk computed?"** — point at the KPI footnote: "10% on-time,
     30% overdue or serious, × ¥900k replacement cost. Those percentages are
     pilot assumptions."
-  - **"Is it really six languages?"** — "The demo runs English ↔ Japanese;
+  - **"Is it really six languages?"** — "The demo runs English and Vietnamese into Japanese;
     the other four are next on the roadmap."
 - Fallback line if a screen is slow: **"while that loads, here's what Linh
   sees…"** — keep talking, never debug live (already the rule).

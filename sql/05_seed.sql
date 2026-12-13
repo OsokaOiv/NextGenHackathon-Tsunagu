@@ -38,7 +38,7 @@ where u.email in ('bocchi@tsunagu.demo', 'miku@tsunagu.demo', 'teto@tsunagu.demo
 -- ---------- workers (the picker roster) ----------
 
 insert into workers (id, company_id, display_name, language) values
-  ('a0000001-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', 'Ting Vit',      'en'),
+  ('a0000001-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', 'Ting Vit',      'vi'),
   ('a0000002-0000-4000-8000-000000000002', 'aaaaaaaa-0000-4000-8000-000000000001', 'Nguyen Van A',  'en'),
   ('a0000003-0000-4000-8000-000000000003', 'aaaaaaaa-0000-4000-8000-000000000001', 'Tran Thi B',    'en'),
   ('a0000004-0000-4000-8000-000000000004', 'aaaaaaaa-0000-4000-8000-000000000001', 'Pham Van C',    'en'),
@@ -109,8 +109,8 @@ values
 -- #6: THE demo case — fixed, awaiting worker confirmation. Public by design.
 ('11111111-1111-4111-8111-111111111111', 'aaaaaaaa-0000-4000-8000-000000000001',
  'a0000001-0000-4000-8000-000000000001', 'dorm',
- 'The bathroom tap is leaking.',
- 'en', '浴室の蛇口から水漏れしています。',
+ 'Vòi nước trong phòng tắm bị rò rỉ.',
+ 'vi', '浴室の蛇口から水漏れしています。',
  'fixed_pending_confirmation', 'Tanaka',
  now() + interval '4 days', now() + interval '4 days', false,
  now() - interval '3 days', now() - interval '2 hours', null),
@@ -151,9 +151,9 @@ values
 insert into messages (id, case_id, author, body_original, body_translated, lang, created_at)
 values
 ('c0000001-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', 'worker',
- 'The bathroom tap is leaking.',
- '浴室の蛇口から水漏れしています。', 'en', now() - interval '3 days'),
+ 'Vòi nước trong phòng tắm bị rò rỉ.',
+ '浴室の蛇口から水漏れしています。', 'vi', now() - interval '3 days'),
 ('c0000002-0000-4000-8000-000000000002', '11111111-1111-4111-8111-111111111111', 'employer',
  '修理が完了しました。確認してください。',
- 'The repair is done. Please check.', 'ja', now() - interval '2 hours')
+ 'Đã sửa xong. Bạn kiểm tra giúp nhé.', 'ja', now() - interval '2 hours')
  on conflict (id) do nothing;

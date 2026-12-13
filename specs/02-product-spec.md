@@ -46,10 +46,10 @@ stays open until the worker confirms. A "No" escalates. This is the product.
 ### 2.2 Worker report form — `/r/:companySlug` (demo: `/r/aichi-parts`)
 
 - **No login, no app.** Mobile-first web page.
-- Language picker. v1 ships **one language pair: English → Japanese**.
-  The other five claimed on slide 6 are roadmap until the loop is green.
-  (The original Vietnamese strings were removed when the team switched the
-  demo to English → Japanese.)
+- Language picker. v1 ships **two real languages: English and Vietnamese**,
+  both translating to Japanese. The picker switches the whole worker UI,
+  not just the translation target. The other four claimed on slide 6 are
+  roadmap until the loop is green.
 - Worker picker: the worker selects their name/identity from a small roster of
   that company's workers (demo: **Ting Vit**). Anonymous reporting is allowed.
   Multiple cases per worker are allowed; the case's `original_lang`, not the
@@ -158,8 +158,8 @@ One definition drives both the red rows and the cron escalation. `reply_due_at`
 (48 h) is displayed on the case but is not the escalation trigger.
 
 **Translation scope:** v1 stores one translation per message for the demo pair
-**English ↔ Japanese**. The "6 worker languages" on slide 6 is a
-roadmap claim, not a built feature.
+**English and Vietnamese → Japanese**. The "6 worker languages" on
+slide 6 is a roadmap claim; two of the six are built.
 
 **Privacy (APPI)**
 - Minimum data: name or anonymous ID, language, the issue. **No ID documents
