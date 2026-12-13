@@ -5,15 +5,15 @@ import { translateText } from '../lib/translate'
 import { LANGUAGE_OPTIONS, strings } from '../lib/strings'
 import type { Worker } from '../lib/types'
 
-// /r/:companySlug — no login, no app. v1 ships one language pair (vi <-> ja).
+// /r/:companySlug — no login, no app. v1 ships one language pair (en <-> ja).
 export default function Report() {
   const { companySlug } = useParams<{ companySlug: string }>()
   const navigate = useNavigate()
-  const t = strings.vi
+  const t = strings.en
 
   const [workers, setWorkers] = useState<Worker[] | null>(null)
   const [companyName, setCompanyName] = useState<string>('')
-  const [lang, setLang] = useState('vi')
+  const [lang, setLang] = useState('en')
   const [workerId, setWorkerId] = useState<string | null>(null)
   const [anonymous, setAnonymous] = useState(false)
   const [text, setText] = useState('')
@@ -49,7 +49,7 @@ export default function Report() {
           id: w.id,
           company_id: roster.company.id,
           display_name: w.display_name,
-          language: 'vi',
+          language: 'en',
         })),
       )
     })
@@ -82,7 +82,7 @@ export default function Report() {
 
       navigate(`/c/${caseId}`)
     } catch {
-      setError('Gửi không thành công. Vui lòng thử lại.')
+      setError(t.submitError)
       setSubmitting(false)
     }
   }

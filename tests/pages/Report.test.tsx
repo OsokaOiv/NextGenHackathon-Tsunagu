@@ -72,9 +72,9 @@ describe('Report page', () => {
   it('renders the form elements', async () => {
     renderReport()
     await waitFor(() => expect(screen.getByText('Aichi Parts Co., Ltd.')).toBeInTheDocument())
-    expect(screen.getAllByText(/Vấn đề của bạn là gì/i).length).toBeGreaterThanOrEqual(1)
-    expect(screen.getByPlaceholderText(/Hãy mô tả/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Gửi báo cáo/i })).toBeInTheDocument()
+    expect(screen.getAllByText(/What is the problem/i).length).toBeGreaterThanOrEqual(1)
+    expect(screen.getByPlaceholderText(/Describe the problem/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Send report/i })).toBeInTheDocument()
   })
 
   it('submit button is disabled until text + worker/anonymous chosen', async () => {
@@ -82,18 +82,18 @@ describe('Report page', () => {
     renderReport()
     await waitFor(() => expect(screen.getByText('Ting Vit')).toBeInTheDocument())
 
-    const btn = screen.getByRole('button', { name: /Gửi báo cáo/i })
-    const textarea = screen.getByPlaceholderText(/Hãy mô tả/i)
+    const btn = screen.getByRole('button', { name: /Send report/i })
+    const textarea = screen.getByPlaceholderText(/Describe the problem/i)
 
     // No text, no worker → disabled
     expect(btn).toBeDisabled()
 
     // Text but no worker → still disabled
-    await user.type(textarea, 'Bếp ký túc xá quá nhỏ')
+    await user.type(textarea, 'The dorm kitchen is too small')
     expect(btn).toBeDisabled()
 
     // Select anonymous → enabled
-    await user.click(screen.getByText(/Ẩn danh/i))
+    await user.click(screen.getByText(/Anonymous/i))
     expect(btn).not.toBeDisabled()
 
     // Switch to worker selection
@@ -125,15 +125,15 @@ describe('Report page', () => {
     renderReport()
     await waitFor(() => expect(screen.getByText('Ting Vit')).toBeInTheDocument())
 
-    await user.type(screen.getByPlaceholderText(/Hãy mô tả/i), 'Bếp ký túc xá quá nhỏ')
+    await user.type(screen.getByPlaceholderText(/Describe the problem/i), 'The dorm kitchen is too small')
     await user.click(screen.getByText('Ting Vit'))
-    await user.click(screen.getByRole('button', { name: /Gửi báo cáo/i }))
+    await user.click(screen.getByRole('button', { name: /Send report/i }))
 
     await waitFor(() => {
       expect(mockRpc).toHaveBeenCalledWith('submit_report', expect.objectContaining({
         p_company_slug: 'aichi-parts',
         p_worker_id: 'worker-1',
-        p_text: 'Bếp ký túc xá quá nhỏ',
+        p_text: 'The dorm kitchen is too small',
       }))
     })
   })
@@ -156,9 +156,9 @@ describe('Report page', () => {
     renderReport()
     await waitFor(() => expect(screen.getByText('Ting Vit')).toBeInTheDocument())
 
-    await user.type(screen.getByPlaceholderText(/Hãy mô tả/i), 'Some issue')
-    await user.click(screen.getByText(/Ẩn danh/i))
-    await user.click(screen.getByRole('button', { name: /Gửi báo cáo/i }))
+    await user.type(screen.getByPlaceholderText(/Describe the problem/i), 'Some issue')
+    await user.click(screen.getByText(/Anonymous/i))
+    await user.click(screen.getByRole('button', { name: /Send report/i }))
 
     await waitFor(() => {
       expect(mockRpc).toHaveBeenCalledWith('submit_report', expect.objectContaining({
@@ -170,7 +170,7 @@ describe('Report page', () => {
   it('calls set_translation after successful translate', async () => {
     const user = userEvent.setup()
     const fakeId = 'new-case-id-999'
-    mockTranslateText.mockResolvedValue('日本語訳')
+    mockTranslateText.mockResolvedValue('Japanese translation')
     mockRpc.mockImplementation((fn: string) => {
       if (fn === 'get_roster') {
         return Promise.resolve({
@@ -188,15 +188,15 @@ describe('Report page', () => {
     renderReport()
     await waitFor(() => expect(screen.getByText('Ting Vit')).toBeInTheDocument())
 
-    await user.type(screen.getByPlaceholderText(/Hãy mô tả/i), 'hello')
+    await user.type(screen.getByPlaceholderText(/Describe the problem/i), 'hello')
     await user.click(screen.getByText('Ting Vit'))
-    await user.click(screen.getByRole('button', { name: /Gửi báo cáo/i }))
+    await user.click(screen.getByRole('button', { name: /Send report/i }))
 
     await waitFor(() => {
       expect(mockTranslateText).toHaveBeenCalledWith('hello', 'ja', expect.any(String))
     })
     await waitFor(() => {
-      expect(mockRpc).toHaveBeenCalledWith('set_translation', { p_case_id: fakeId, p_ja: '日本語訳' })
+      expect(mockRpc).toHaveBeenCalledWith('set_translation', { p_case_id: fakeId, p_ja: 'Japanese translation' })
     })
   })
 
@@ -219,9 +219,9 @@ describe('Report page', () => {
     renderReport()
     await waitFor(() => expect(screen.getByText('Ting Vit')).toBeInTheDocument())
 
-    await user.type(screen.getByPlaceholderText(/Hãy mô tả/i), 'test')
+    await user.type(screen.getByPlaceholderText(/Describe the problem/i), 'test')
     await user.click(screen.getByText('Ting Vit'))
-    await user.click(screen.getByRole('button', { name: /Gửi báo cáo/i }))
+    await user.click(screen.getByRole('button', { name: /Send report/i }))
 
     await waitFor(() => {
       expect(mockNavigate).toHaveBeenCalledWith(`/c/${fakeId}`)
@@ -233,8 +233,8 @@ describe('Report page', () => {
     renderReport()
     // P0-2 fix: banner appears, but the form stays mounted (a Wi-Fi blip must
     // not wipe the draft) and submit is disabled instead of hidden.
-    expect(screen.getByText(/Bạn đang ngoại tuyến/i)).toBeInTheDocument()
-    const submit = screen.getByRole('button', { name: /Gửi báo cáo/i })
+    expect(screen.getByText(/You're offline/i)).toBeInTheDocument()
+    const submit = screen.getByRole('button', { name: /Send report/i })
     expect(submit).toBeInTheDocument()
     expect(submit).toBeDisabled()
   })
@@ -257,12 +257,12 @@ describe('Report page', () => {
     renderReport()
     await waitFor(() => expect(screen.getByText('Ting Vit')).toBeInTheDocument())
 
-    await user.type(screen.getByPlaceholderText(/Hãy mô tả/i), 'test')
+    await user.type(screen.getByPlaceholderText(/Describe the problem/i), 'test')
     await user.click(screen.getByText('Ting Vit'))
-    await user.click(screen.getByRole('button', { name: /Gửi báo cáo/i }))
+    await user.click(screen.getByRole('button', { name: /Send report/i }))
 
     await waitFor(() => {
-      expect(screen.getByText(/Gửi không thành công/i)).toBeInTheDocument()
+      expect(screen.getByText(/Could not send the report/i)).toBeInTheDocument()
     })
   })
 })

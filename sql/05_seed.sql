@@ -38,13 +38,13 @@ where u.email in ('bocchi@tsunagu.demo', 'miku@tsunagu.demo', 'teto@tsunagu.demo
 -- ---------- workers (the picker roster) ----------
 
 insert into workers (id, company_id, display_name, language) values
-  ('a0000001-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', 'Ting Vit',      'vi'),
-  ('a0000002-0000-4000-8000-000000000002', 'aaaaaaaa-0000-4000-8000-000000000001', 'Nguyen Van A',  'vi'),
-  ('a0000003-0000-4000-8000-000000000003', 'aaaaaaaa-0000-4000-8000-000000000001', 'Tran Thi B',    'vi'),
-  ('a0000004-0000-4000-8000-000000000004', 'aaaaaaaa-0000-4000-8000-000000000001', 'Pham Van C',    'vi'),
-  ('a0000005-0000-4000-8000-000000000005', 'aaaaaaaa-0000-4000-8000-000000000001', 'Le Thi D',      'vi'),
-  ('a0000006-0000-4000-8000-000000000006', 'aaaaaaaa-0000-4000-8000-000000000001', 'Hoang Van E',   'vi'),
-  ('a0000007-0000-4000-8000-000000000007', 'aaaaaaaa-0000-4000-8000-000000000001', 'Vo Thi F',      'vi'),
+  ('a0000001-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', 'Ting Vit',      'en'),
+  ('a0000002-0000-4000-8000-000000000002', 'aaaaaaaa-0000-4000-8000-000000000001', 'Nguyen Van A',  'en'),
+  ('a0000003-0000-4000-8000-000000000003', 'aaaaaaaa-0000-4000-8000-000000000001', 'Tran Thi B',    'en'),
+  ('a0000004-0000-4000-8000-000000000004', 'aaaaaaaa-0000-4000-8000-000000000001', 'Pham Van C',    'en'),
+  ('a0000005-0000-4000-8000-000000000005', 'aaaaaaaa-0000-4000-8000-000000000001', 'Le Thi D',      'en'),
+  ('a0000006-0000-4000-8000-000000000006', 'aaaaaaaa-0000-4000-8000-000000000001', 'Hoang Van E',   'en'),
+  ('a0000007-0000-4000-8000-000000000007', 'aaaaaaaa-0000-4000-8000-000000000001', 'Vo Thi F',      'en'),
   ('b0000001-0000-4000-8000-000000000001', 'bbbbbbbb-0000-4000-8000-000000000001', 'Ram Bahadur',   'ne')
  on conflict (id) do nothing;
 
@@ -64,8 +64,8 @@ values
 -- #1: overdue, open
 ('a0000001-aaaa-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001',
  'a0000001-0000-4000-8000-000000000001', 'dorm',
- 'Bếp ký túc xá quá nhỏ, mười người dùng chung một bếp.',
- 'vi', '寮のキッチンが狭すぎます。10人で1つのキッチンを共有しています。',
+ 'The dorm kitchen is too small. Ten people share one kitchen.',
+ 'en', '寮のキッチンが狭すぎます。10人で1つのキッチンを共有しています。',
  'open', 'Tanaka',
  now() - interval '7 days', now() - interval '2 days', false,
  now() - interval '9 days', now() - interval '9 days', null),
@@ -73,8 +73,8 @@ values
 -- #2: overdue, replied
 ('a0000002-aaaa-4000-8000-000000000002', 'aaaaaaaa-0000-4000-8000-000000000001',
  'a0000002-0000-4000-8000-000000000002', 'pay',
- 'Tiền tăng ca tháng này ít hơn so với hợp đồng.',
- 'vi', '今月の残業代が契約より少ないです。',
+ 'This month overtime pay is less than the contract says.',
+ 'en', '今月の残業代が契約より少ないです。',
  'replied', 'Suzuki',
  now() - interval '6 days', now() - interval '1 day', false,
  now() - interval '8 days', now() - interval '7 days', null),
@@ -82,8 +82,8 @@ values
 -- #3: on-time, open
 ('a0000003-aaaa-4000-8000-000000000003', 'aaaaaaaa-0000-4000-8000-000000000001',
  'a0000003-0000-4000-8000-000000000003', 'shift',
- 'Lịch ca đêm thay đổi mà không báo trước.',
- 'vi', '夜勤のシフトが事前連絡なく変更されました。',
+ 'The night shift schedule was changed without notice.',
+ 'en', '夜勤のシフトが事前連絡なく変更されました。',
  'open', 'Tanaka',
  now() + interval '3 days', now() + interval '5 days', false,
  now() - interval '2 days', now() - interval '2 days', null),
@@ -91,8 +91,8 @@ values
 -- #4: on-time, replied
 ('a0000004-aaaa-4000-8000-000000000004', 'aaaaaaaa-0000-4000-8000-000000000001',
  'a0000004-0000-4000-8000-000000000004', 'coworker',
- 'Đồng nghiệp nói chuyện thô lỗ với công nhân nước ngoài.',
- 'vi', '同僚が外国人労働者に失礼な話し方をします。',
+ 'A coworker speaks rudely to foreign workers.',
+ 'en', '同僚が外国人労働者に失礼な話し方をします。',
  'replied', 'Suzuki',
  now() + interval '4 days', now() + interval '6 days', false,
  now() - interval '1 day', now() - interval '1 day', null),
@@ -100,8 +100,8 @@ values
 -- #5: on-time, open, fresh
 ('a0000005-aaaa-4000-8000-000000000005', 'aaaaaaaa-0000-4000-8000-000000000001',
  'a0000005-0000-4000-8000-000000000005', 'instruction',
- 'Hướng dẫn an toàn chỉ có tiếng Nhật.',
- 'vi', '安全指示が日本語のみです。',
+ 'Safety instructions are only in Japanese.',
+ 'en', '安全指示が日本語のみです。',
  'open', 'Tanaka',
  now() + interval '45 hours', now() + interval '6 days 21 hours', false,
  now() - interval '3 hours', now() - interval '3 hours', null),
@@ -109,8 +109,8 @@ values
 -- #6: THE demo case — fixed, awaiting worker confirmation. Public by design.
 ('11111111-1111-4111-8111-111111111111', 'aaaaaaaa-0000-4000-8000-000000000001',
  'a0000001-0000-4000-8000-000000000001', 'dorm',
- 'Vòi nước trong phòng tắm bị rò rỉ.',
- 'vi', '浴室の蛇口から水漏れしています。',
+ 'The bathroom tap is leaking.',
+ 'en', '浴室の蛇口から水漏れしています。',
  'fixed_pending_confirmation', 'Tanaka',
  now() + interval '4 days', now() + interval '4 days', false,
  now() - interval '3 days', now() - interval '2 hours', null),
@@ -118,8 +118,8 @@ values
 -- #7: awaiting confirmation, on-time
 ('a0000007-aaaa-4000-8000-000000000007', 'aaaaaaaa-0000-4000-8000-000000000001',
  'a0000006-0000-4000-8000-000000000006', 'pay',
- 'Phiếu lương ghi thiếu giờ làm.',
- 'vi', '給与明細の労働時間が実際より少なく記載されています。',
+ 'My payslip shows fewer hours than I worked.',
+ 'en', '給与明細の労働時間が実際より少なく記載されています。',
  'fixed_pending_confirmation', 'Suzuki',
  now() + interval '5 days', now() + interval '2 days', false,
  now() - interval '5 days', now() - interval '6 hours', null),
@@ -127,8 +127,8 @@ values
 -- #8: the ONE closed row — avg_days_to_fix = 4.7 (created 9d ago, closed 4.3d ago)
 ('a0000008-aaaa-4000-8000-000000000008', 'aaaaaaaa-0000-4000-8000-000000000001',
  'a0000007-0000-4000-8000-000000000007', 'instruction',
- 'Máy mới không có hướng dẫn bằng tiếng Việt.',
- 'vi', '新しい機械のベトナム語マニュアルがありません。',
+ 'There is no manual in our language for the new machine.',
+ 'en', '新しい機械のベトナム語マニュアルがありません。',
  'closed', 'Tanaka',
  now() - interval '7 days', now() - interval '2 days', false,
  now() - interval '9 days', now() - interval '4 days 7 hours',
@@ -151,9 +151,9 @@ values
 insert into messages (id, case_id, author, body_original, body_translated, lang, created_at)
 values
 ('c0000001-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', 'worker',
- 'Vòi nước trong phòng tắm bị rò rỉ.',
- '浴室の蛇口から水漏れしています。', 'vi', now() - interval '3 days'),
+ 'The bathroom tap is leaking.',
+ '浴室の蛇口から水漏れしています。', 'en', now() - interval '3 days'),
 ('c0000002-0000-4000-8000-000000000002', '11111111-1111-4111-8111-111111111111', 'employer',
  '修理が完了しました。確認してください。',
- 'Đã sửa xong. Bạn kiểm tra giúp nhé.', 'ja', now() - interval '2 hours')
+ 'The repair is done. Please check.', 'ja', now() - interval '2 hours')
  on conflict (id) do nothing;

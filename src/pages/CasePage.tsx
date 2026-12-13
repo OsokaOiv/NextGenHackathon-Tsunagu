@@ -8,7 +8,7 @@ import type { WorkerCaseView } from '../lib/types'
 // Demo case 11111111-… is public by design (it sits on a slide).
 export default function CasePage() {
   const { caseId } = useParams<{ caseId: string }>()
-  const t = strings.vi
+  const t = strings.en
   const [view, setView] = useState<WorkerCaseView | null | 'notfound'>(null)
   const [loading, setLoading] = useState(true)
   const [justEscalated, setJustEscalated] = useState(false)

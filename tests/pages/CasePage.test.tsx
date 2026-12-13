@@ -23,9 +23,9 @@ function makeView(overrides: Record<string, unknown> = {}) {
       company_id: 'company-1',
       worker_id: 'worker-1',
       category: 'dorm',
-      description_original: 'Vòi nước trong phòng tắm bị rò rỉ.',
+      description_original: 'The bathroom tap is leaking.',
       original_lang: 'vi',
-      description_ja: '浴室の蛇口から水漏れしています。',
+      description_ja: 'The bathroom tap is leaking.',
       status: 'fixed_pending_confirmation',
       owner: 'Tanaka',
       reply_due_at: new Date(Date.now() + 86400000).toISOString(),
@@ -41,8 +41,8 @@ function makeView(overrides: Record<string, unknown> = {}) {
         id: 'm1',
         case_id: DEMO_CASE_ID,
         author: 'worker',
-        body_original: 'Vòi nước trong phòng tắm bị rò rỉ.',
-        body_translated: '浴室の蛇口から水漏れしています。',
+        body_original: 'The bathroom tap is leaking.',
+        body_translated: 'The bathroom tap is leaking.',
         lang: 'vi',
         created_at: new Date(Date.now() - 3 * 86400000).toISOString(),
       },
@@ -50,8 +50,8 @@ function makeView(overrides: Record<string, unknown> = {}) {
         id: 'm2',
         case_id: DEMO_CASE_ID,
         author: 'employer',
-        body_original: '修理が完了しました。確認してください。',
-        body_translated: 'Đã sửa xong. Bạn kiểm tra giúp nhé.',
+        body_original: 'The repair is done. Please check.',
+        body_translated: 'The repair is done. Please check.',
         lang: 'ja',
         created_at: new Date(Date.now() - 3600000).toISOString(),
       },
@@ -87,7 +87,7 @@ describe('CasePage', () => {
     // advance past the initial loading state
     await act(async () => { vi.advanceTimersByTime(100) })
     await waitFor(() => {
-      expect(screen.getByText(/Không tìm thấy báo cáo/i)).toBeInTheDocument()
+      expect(screen.getByText(/Case not found/i)).toBeInTheDocument()
     })
   })
 
@@ -97,7 +97,7 @@ describe('CasePage', () => {
 
     await act(async () => { vi.advanceTimersByTime(100) })
     await waitFor(() => {
-      expect(screen.getByText(/Báo cáo của tôi/i)).toBeInTheDocument()
+      expect(screen.getByText(/My report/i)).toBeInTheDocument()
     })
     expect(screen.getByText(/Aichi Parts/i)).toBeInTheDocument()
   })
@@ -106,34 +106,34 @@ describe('CasePage', () => {
     mockRpc.mockResolvedValue({ data: makeView({ status: 'fixed_pending_confirmation' }) })
     renderCasePage()
     await act(async () => { vi.advanceTimersByTime(100) })
-    await waitFor(() => expect(screen.getByText(/Báo cáo của tôi/i)).toBeInTheDocument())
-    expect(screen.getByRole('button', { name: /Có, đã xong/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Không, chưa xong/i })).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByText(/My report/i)).toBeInTheDocument())
+    expect(screen.getByRole('button', { name: /Yes, it is fixed/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /No, not fixed/i })).toBeInTheDocument()
   })
 
   it('does NOT render Yes/No buttons when status is open', async () => {
     mockRpc.mockResolvedValue({ data: makeView({ status: 'open' }) })
     renderCasePage()
     await act(async () => { vi.advanceTimersByTime(100) })
-    await waitFor(() => expect(screen.getByText(/Báo cáo của tôi/i)).toBeInTheDocument())
-    expect(screen.queryByRole('button', { name: /Có, đã xong/i })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Không, chưa xong/i })).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.getByText(/My report/i)).toBeInTheDocument())
+    expect(screen.queryByRole('button', { name: /Yes, it is fixed/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /No, not fixed/i })).not.toBeInTheDocument()
   })
 
   it('does NOT render Yes/No buttons when status is closed', async () => {
     mockRpc.mockResolvedValue({ data: makeView({ status: 'closed' }) })
     renderCasePage()
     await act(async () => { vi.advanceTimersByTime(100) })
-    await waitFor(() => expect(screen.getByText(/Báo cáo của tôi/i)).toBeInTheDocument())
-    expect(screen.queryByRole('button', { name: /Có, đã xong/i })).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.getByText(/My report/i)).toBeInTheDocument())
+    expect(screen.queryByRole('button', { name: /Yes, it is fixed/i })).not.toBeInTheDocument()
   })
 
   it('does NOT render Yes/No buttons when status is escalated', async () => {
     mockRpc.mockResolvedValue({ data: makeView({ status: 'escalated' }) })
     renderCasePage()
     await act(async () => { vi.advanceTimersByTime(100) })
-    await waitFor(() => expect(screen.getByText(/Báo cáo của tôi/i)).toBeInTheDocument())
-    expect(screen.queryByRole('button', { name: /Có, đã xong/i })).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.getByText(/My report/i)).toBeInTheDocument())
+    expect(screen.queryByRole('button', { name: /Yes, it is fixed/i })).not.toBeInTheDocument()
   })
 
   it('"No" calls confirm_case with p_fixed=false and shows orange escalation banner', async () => {
@@ -146,11 +146,11 @@ describe('CasePage', () => {
 
     renderCasePage()
     await act(async () => { vi.advanceTimersByTime(100) })
-    await waitFor(() => expect(screen.getByRole('button', { name: /Không, chưa xong/i })).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByRole('button', { name: /No, not fixed/i })).toBeInTheDocument())
 
     // Click "No"
     await act(async () => {
-      await user.click(screen.getByRole('button', { name: /Không, chưa xong/i }))
+      await user.click(screen.getByRole('button', { name: /No, not fixed/i }))
     })
 
     await waitFor(() => {
@@ -162,10 +162,10 @@ describe('CasePage', () => {
 
     // Optimistic orange banner should appear
     await waitFor(() => {
-      expect(screen.getByText(/Đã chuyển đến nghiệp đoàn/i)).toBeInTheDocument()
+      expect(screen.getByText(/Sent to the cooperative/i)).toBeInTheDocument()
     })
     // The banner should have orange class
-    const banner = screen.getByText(/Đã chuyển đến nghiệp đoàn/i).closest('.banner')
+    const banner = screen.getByText(/Sent to the cooperative/i).closest('.banner')
     expect(banner?.classList.contains('orange')).toBe(true)
   })
 
@@ -179,10 +179,10 @@ describe('CasePage', () => {
 
     renderCasePage()
     await act(async () => { vi.advanceTimersByTime(100) })
-    await waitFor(() => expect(screen.getByRole('button', { name: /Có, đã xong/i })).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByRole('button', { name: /Yes, it is fixed/i })).toBeInTheDocument())
 
     await act(async () => {
-      await user.click(screen.getByRole('button', { name: /Có, đã xong/i }))
+      await user.click(screen.getByRole('button', { name: /Yes, it is fixed/i }))
     })
 
     await waitFor(
@@ -206,15 +206,15 @@ describe('CasePage', () => {
 
     renderCasePage()
     await act(async () => { vi.advanceTimersByTime(100) })
-    await waitFor(() => expect(screen.getByRole('button', { name: /Có, đã xong/i })).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByRole('button', { name: /Yes, it is fixed/i })).toBeInTheDocument())
 
     await act(async () => {
-      await user.click(screen.getByRole('button', { name: /Có, đã xong/i }))
+      await user.click(screen.getByRole('button', { name: /Yes, it is fixed/i }))
     })
 
     // After Yes, the orange banner should NOT appear (only No triggers optimistic)
     // Give a tick for state to settle
     await act(async () => { vi.advanceTimersByTime(100) })
-    expect(screen.queryByText(/Đã chuyển đến nghiệp đoàn/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Sent to the cooperative/i)).not.toBeInTheDocument()
   })
 })
