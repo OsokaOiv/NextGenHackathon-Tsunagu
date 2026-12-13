@@ -1,0 +1,225 @@
+Tsunagu: speaker scripts + Q&A
+
+Two speakers, 3 minutes in total. Put names in place of A and B. Say the words, not the source tags.
+A hands over to B by name after slide 5.
+
+   Speaker  Slides                              Time  Owns these questions
+
+A           1­5: hook, problem, why 0:00­1:32         Sections A and B (problem,
+
+            now, product, prototype                   product, trust, privacy)
+
+B           6­10: customer, sales,   1:32­3:00        Sections C and D (price,
+
+            money, pilot, ask                         competitors, financials,
+
+                                                      team)
+
+Speaker A · Slides 1­5 (92 seconds)
+
+Slide 1 (0:00­0:12) "Tsunagu means `to connect'. We keep foreign workers in Japanese factories by
+fixing everyday problems before they quit. And a problem only closes when the worker says it's
+solved."
+
+Slide 2 (0:12­0:37) "A Vietnamese welder in Toyota City quit his job. Not over pay. Over a dorm
+where ten men shared one kitchen. His employer found out the day he left. A Toyota City plant
+manager put it this way: `Recruiting isn't the hard part any more. Keeping them after year one is.' 34%
+of foreign hires in manufacturing leave in their first year. Each one costs 600,000 to 1.2 million yen to
+replace. And 62% of exits are fixable: pay, housing and conflict. After placement, nobody owns the
+problem."
+
+Slide 3 (0:37­0:52) "In April 2027, the ESD system replaces the technical intern programme. Workers
+can change employers after one to two years. Employers who ignore problems will lose the people
+they paid to recruit. We compared three opportunities: student jobs, care Japanese testing, and
+retention. Retention has the biggest cost, a clear buyer and recurring revenue. So we chose it."
+
+Slide 4 (0:52­1:17) "Here's how it works. A worker reports a problem in their own language,
+anonymously if they want. The employer gets a case with an owner and a deadline: reply in 48 hours,
+fix in 7 days. Then the part that makes us different: the worker checks the fix. Yes, and the case
+closes. No, and it goes to the cooperative. The employer sees open issues, time to fix, and the yen
+value of workers at risk. Workers pay nothing and upload no ID."
+
+Slide 5 (1:17­1:32) "Tomorrow we build this loop for real. The worker reports in Vietnamese. The plant
+manager sees it translated, with an owner and a deadline. The worker confirms or rejects the fix.
+Three screens, one complete loop. [B's name]?"
+
+Speaker B · Slides 6­10 (88 seconds)
+
+Slide 6 (1:32­1:52) "The factory pays and the worker uses it free. Our customer is the Aichi
+manufacturing SME, starting with auto-parts makers with 15 or more foreign workers. Aichi alone has
+6,553 factories employing 96,288 foreign workers. We charge 2,500 yen per worker per month,
+about 450,000 yen a year for 15 workers. One saved worker is worth up to 1.2 million. Keep one
+person, and the year is paid for."
+
+Slide 7 (1:52­2:07) "We start with a 90-day pilot at five factories through Tokiwa, which offers
+startups pilot access to its clients. Then direct sales, then cooperatives like Tkai, with 640 member
+companies. HAKOBUNE charges 500 yen for messages and alerts. We charge more because we sell
+the fix, confirmed by the worker."
+
+Slide 8 (2:07­2:27) "On our assumptions, Year 3 revenue is 81.5 million yen and the business is
+profitable, at a 68% gross margin. We earn back the cost of winning a customer in under five months.
+Break-even is month 31, or month 26 with two cooperative deals."
+
+Slide 9 (2:27­2:42) "The pilot runs right before ESD starts. We count it a success if three of five
+factories start paying, and workers confirm 70% of issues fixed within seven days. If workers don't
+trust it, or employers ignore it, we'll know in 90 days."
+
+Slide 10 (2:42­3:00) "We're asking for 40 million yen to run the pilot and take Tsunagu across Aichi.
+Next on our roadmap: matching for new hires through Tokiwa, and ESD tracking tools. Remember the
+welder? Someone could have fixed that kitchen. With Tsunagu, a problem only closes when the
+worker says it's solved. Thank you."
+
+Q&A: 30 questions with answers
+
+Rules for everyone - Answer in 15 seconds, then stop. If they want more, they'll ask. - Case and
+government numbers are facts. Our own numbers: say "we assume". - If you don't know: "We don't
+know yet. The pilot is designed to find out." Never make something up. - If it isn't your section, say
+"[Name] will take that."
+
+A. Problem and choice (Speaker A)
+
+1. How do you know these problems cause people to leave? Tokiwa's own exit records: pay and
+overtime 29%, housing 17%, conflict 16% (Exh.6). That's 62% from problems an employer can fix.
+The other 38% (friends' offers, family, visa) we don't claim to solve.
+
+2. Isn't this a pay problem? Workers just leave for more money. Some do, and we can't stop that.
+But 29% left over pay and overtime that didn't match what they were promised. We fix broken
+promises, not market pay.
+
+3. Why retention, not student jobs or care testing? Student jobs depend on schools paying, and
+schools are slow buyers. Care testing needs a validated test before anyone can trust it. Retention has
+a buyer who already loses ¥600k­1.2m per exit, and we can demo it tomorrow.
+
+4. Why now? ESD starts April 2027 and lets workers change employers after one to two years. Today
+they're largely stuck, so employers don't feel the cost. From 2027 they will. Tkai Cooperative says its
+members are "frightened" and looking for partners (case p.7).
+
+5. Isn't a 34% exit rate normal for factory work? For Japanese workers in manufacturing, first-year
+exit is much lower. And each foreign hire carries recruitment, visa and broker costs on top, which is
+why replacing one costs ¥600k­1.2m (Exh.6).
+
+6. Why only Aichi? Concentration. 6,553 factories and 96,288 foreign workers in one prefecture
+(Aichi Labour Bureau), about 15 per factory. One sales team can cover it. Year 3 we expand to Gifu,
+Mie and Shizuoka.
+
+B. Product, trust and privacy (Speaker A)
+
+7. Why would a worker report a problem through an app their boss pays for? They can report
+anonymously, in their own language. Only the worker can close a case. If the employer ignores it, it
+goes outside the company to the cooperative. We upload no ID and give no individual "flight risk"
+score. We'll measure in the pilot whether workers actually use it. If they don't, we're wrong, and we'll
+know in 90 days.
+
+8. What if the employer retaliates against a worker who reports? Anonymous reporting is the default
+for sensitive issues. The employer only sees team totals of five or more for anonymous reports.
+Retaliation reported through Tsunagu goes straight to the cooperative, with a record.
+
+9. What happens if the employer misses the deadline? 48 hours to reply, 7 days to fix. Miss it, and
+the case escalates to the cooperative or support organisation, turns red on the dashboard, and stays
+on the monthly report. We're not a regulator. We make silence visible to the people accountable.
+
+10. What problems do you handle? Everyday: pay, shifts, dorm, instructions, coworker conflict.
+Serious (unpaid wages, injury, passport taken, harassment): 24-hour deadline and immediate
+escalation. Crime, medical emergencies, visa decisions: we route the worker to 110, 119 or the right
+office. We don't resolve those.
+
+11. How is "yen at risk" calculated? For each worker with an open case: 10% chance of leaving if it's
+on time, 30% if it's overdue or serious, times the replacement cost, ¥900k by default. Slide 5 shows
+¥450k: one overdue case (¥270k) plus two on time (¥90k each). The 10% and 30% are our
+assumptions. The pilot calibrates them.
+
+12. Is it an app? Do workers need to download something? No download. A mobile web link in their
+language, sent by QR code or LINE. Employers get a web dashboard.
+
+13. How does translation work? What if it's wrong? Machine translation for everyday messages, with
+fixed, pre-translated options for common issues like pay or housing. For serious cases, our bilingual
+support team checks. That's part of the ¥8m in the ask.
+
+14. What do you build tomorrow? The full loop with sample data: worker reports in Vietnamese,
+employer sees the case with an owner and a deadline, worker confirms or rejects, dashboard
+updates. We'll let you play the worker.
+
+15. What about personal data (APPI)? Minimum data: name or anonymous ID, language, the issue.
+No passport or residence card. Data is never used for hiring, firing or pay decisions, or to recruit a
+client's workers. ¥1.5m of the ask goes to security and privacy review.
+
+C. Price, competitors and sales (Speaker B)
+
+16. HAKOBUNE costs ¥500. Why would anyone pay ¥2,500? HAKOBUNE sends messages. We
+make sure the problem is fixed, confirmed by the worker. One saved worker is worth ¥600k­1.2m. A
+15-worker factory pays us ¥450k a year. It pays for itself if turnover drops by about 3.3 points (we
+assume ¥900k per replacement).
+
+17. Couldn't HAKOBUNE just copy your feature? Honestly, the feature can be copied. Messaging
+tools exist already, yet only 21% of employers are satisfied with their support provider (Exh.4), and
+post-hire support is rated 2.2 to 3.4 out of 5 (Exh.10). Our edge is factory focus and cooperative
+partners. We have to earn it.
+
+18. Why would an employer pay to expose their own problems? Pay and overtime is the number one
+exit reason, 29% (Exh.6). Finding a pay error in week one is cheaper than losing the worker. An Aichi
+cooperative lost a third of its members after a wage-withholding scandal (case p.5). Better to find it
+yourself.
+
+19. Why would cooperatives help? Fewer job changes means less work for them? The reverse.
+Cooperatives earn about ¥38,000 a month per worker (Exh.7). Every worker who leaves a member
+company is lost monthly income. Under ESD they need their members to keep people.
+
+20. Do you have a signed pilot? No. Tokiwa says it gives startups pilot access to selected clients, and
+Tkai is looking for partners (case p.7). Nothing is signed. Getting five pilot factories is our first
+milestone.
+
+21. Why 15 foreign workers or more? Below that, our ¥25,000 monthly minimum makes the price per
+worker too high. Aichi factories average about 15 foreign workers each (Aichi Labour Bureau), so it's a
+large market. Smaller firms can join later through cooperative bundles.
+
+22. Who actually decides to buy? The owner or plant manager at the SME. They feel the cost
+directly: overtime to cover gaps and the price of replacing people.
+
+D. Money, risk and team (Speaker B)
+23. Year 3 profit is only ¥0.9m. Why invest? Employers already spend ¥8­15 billion a year on
+foreign-worker software, growing 25­35% a year (Exh.3). Our Year 3 revenue is about 1% of that. The
+base case assumes no cooperative deals. Two deals take Year 3 revenue to ¥117.5m and profit to
+about ¥17m (we assume).
+
+24. What does ¥40m cover? What if things go worse? It covers the base case through peak
+spending, about ¥33.5m, plus a ¥6.5m reserve (we assume). It does NOT cover a bad case. If winning
+customers costs twice as much, we'd need more money, so we'd slow hiring first and use the pilot
+results to decide.
+
+25. Where do your numbers come from? Costs and churn are within the case's ranges (Exh.9): 3%
+monthly churn, ¥120k to win a customer, ¥800 cost per worker per month. Revenue and growth are
+our assumptions. Slide 8 says so.
+
+26. What's your biggest risk? Price. If factories only pay ¥1,000 instead of ¥2,500, the model doesn't
+work. That's why the pilot's first test is: do 3 of 5 factories pay full price?
+
+27. Why not do it with people instead of software? Tokiwa tried with people: 61 placements, 34 staff
+hours each, an ¥18.3 million loss (Exh.7). Human support alone doesn't pay. We use software for the
+routine, people only for escalations.
+
+28. How will you prove it actually reduces resignations? We can't yet. The pilot first measures if
+problems get fixed: 70% confirmed by workers within 7 days. Then we compare retention against
+each factory's past turnover. A 10-point drop is our goal, not a result.
+
+29. Who on your team has sold to a Japanese factory? Nobody yet. That's why our first hires are
+bilingual sales and support, and why we start through Tokiwa's client introductions and cooperatives
+instead of cold calling.
+
+30. Why are you the right team? [Each person: one line. Use the answers to the "why us" questions.
+Example: "I'm an international student in Japan. I know what it's like to have a problem and not know
+who to tell, or how to say it in Japanese."] Don't claim factory experience you don't have.
+
+Curveballs
+
+What if a worker uses Tsunagu to report the employer to the labour office? That's their right, and
+we show them where to go. A tool that blocks it would never earn workers' trust.
+
+What if workers use it to find other jobs? Tsunagu does no recruiting and needs no placement
+licence. Retention data is never used to recruit a client's workers.
+
+Is this legal without a licence? Yes, because we don't place workers. Matching new hires comes
+later, through Tokiwa's licence.
+
+What does "Tsunagu" mean? "To connect": the worker and the employer, before the problem turns
+into a resignation.
+

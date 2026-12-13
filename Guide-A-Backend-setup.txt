@@ -1,0 +1,213 @@
+Guide A: Backend setup (Supabase +
+translation)
+
+ Dec 12, 2026 · Miyuki
+
+Status (13 Dec): steps 1­4 are done (Supabase project, SQL, demo users, sample data).
+Still to do: turn on translation (steps 5 and 6). Steps 7 and 8 follow once B's site is live.
+Demo logins are now bocchi (Aichi Parts employer), miku (Toyohashi Metal employer) and
+teto (cooperative).
+
+Your job
+
+In one hour you set up the whole back end: the Supabase database with sample data, the
+three demo logins, and live translation. Everything happens in a web browser; no coding
+and no terminal.
+
+You need: a laptop, a credit card for Google Cloud (translation stays free under 500,000
+characters a month), and the tsunagu-app.zip file unzipped. All SQL files are in its sql/
+folder.
+
+Handoffs:
+
+When  What                                                  To whom
+                                                            Person B (deploy)
+Minute 30 Supabase Project URL and Publishable key (send
+                  in your team chat)                        Persons B and C
+
+Minute 30 Demo logins: the 3 emails and the password you    Person B
+                  chose                                     You wait on B
+
+Minute 45 Translation is live; ask B to send a test report
+
+Minute 50 You need B's website address (Vercel URL and
+                  domain)
+
+Never send the service_role / secret key to anyone. It is not needed.
+
+1-hour plan
+
+You can finish all of the back end in 60 minutes. The trick is to start Google Cloud while
+Supabase is still creating the project.
+
+                                                                                            1/5
+Minutes Do this                                  Done when
+
+0­5    Step 1: create the Supabase project       Supabase shows "Setting up project"
+
+       (Tokyo)
+
+5­15   Step 2: Google Cloud key (while           You have an API key, restricted to Cloud
+       Supabase builds)                          Translation
+
+15­25  Step 3: run SQL files 01, 02, 03, 04, 06  Each one says "Success. No rows
+                                                 returned"
+
+25­30  Step 4: create 3 demo users, run          Table editor  cases shows 9 rows
+       05_seed.sql
+
+30     Handoff: send URL, publishable key B confirms they have them
+
+       and logins to B
+
+30­45  Step 5: add the Google secret and         Function shows "Active", JWT check is
+       deploy the translate function             off
+
+45­50  Step 6: B sends a test report; you        The new row in cases has Japanese in
+       check it is in Japanese
+                                                 translated_text
+
+50­55  Step 7: put B's website address into      Site URL and redirect URLs saved
+       Supabase Auth
+
+55­60  Step 8: security check (log in as miku) miku sees only 1 case, not Aichi's
+       and buffer
+
+If something takes longer, skip step 8 and do it after the hour. Never skip step 5: without
+it, nothing is translated.
+
+Step-by-step
+
+Step 1. Create the Supabase project (0­5 min)
+
+  1. Go to supabase.com and sign in (GitHub login is fastest).
+  2. Click New project. Name: tsunagu . Region: Northeast Asia (Tokyo).
+  3. Set a database password and save it in your notes. Click Create new project.
+  4. It takes 1­2 minutes. Go straight to step 2 while it builds.
+
+Step 2. Google Cloud translation key (5­15 min)
+
+  1. Open console.cloud.google.com. Top bar  project picker  New project  name
+      tsunagu  Create.
+
+                                                                                             2/5
+  2. Left menu  Billing  link a billing account (add your card if asked).
+  3. Search bar  type "Cloud Translation API"  open it  Enable.
+  4. Left menu  APIs & Services  Credentials  Create credentials  API key. Copy
+
+     the key into your notes.
+  5. Click the new key  API restrictions  Restrict key  tick Cloud Translation API 
+
+     Save.
+  6. Optional: Billing  Budgets & alerts  set a ¥1,000 alert.
+
+Step 3. Run the SQL files (15­25 min)
+
+In Supabase, open SQL Editor  New query. For each file: open it in a text editor (Notepad
+or TextEdit), select all, copy, paste into Supabase, click Run. Clear the box before the next
+file. Order matters:
+
+  1. 01_schema.sql : the tables and the security rules.
+  2. 02_worker_functions.sql : lets workers report and confirm without logging in.
+  3. 03_escalation.sql : moves late cases to the cooperative every 5 minutes. If it errors
+
+     with "pg_cron": Database  Extensions  search pg_cron  enable it  run the file
+     again.
+  4. 04_dashboard.sql : the ¥ at risk and KPI numbers.
+  5. 06_realtime.sql : makes the dashboard update live.
+Do not run 05_seed.sql yet. It needs the users from step 4.
+
+Step 4. Demo logins and sample data (25­30 min)
+
+  1. Supabase  Authentication  Users  Add user  Create new user.
+  2. Create these three, each with the same throwaway password, and tick Auto Confirm
+
+     User:
+            bocchi (employer at Aichi Parts, used on stage)
+            miku (employer at Toyohashi Metal)
+            teto (the cooperative)
+
+  3. SQL Editor  run 05_seed.sql .
+  4. Check: Table Editor  cases shows 9 rows, and profiles shows 3 rows.
+  5. Handoff now. Go to Project Settings  API (or API Keys) and send B in the team chat:
+
+           Project URL (looks like https://abcd1234.supabase.co )
+           Publishable key (starts with sb_publishable_ ; older projects call it "anon
+           public")
+           The 3 login emails and the password (send these to C as well)
+
+                                                                                                                                                                                                                                                        3/5
+Step 5. Turn on translation (30­45 min)
+
+  1. Supabase  Edge Functions  Secrets  Add new secret. Name:
+      GOOGLE_TRANSLATE_API_KEY (exactly). Value: your Google key. Save.
+
+  2. Edge Functions  Deploy a new function  Via Editor.
+  3. Name it exactly translate .
+  4. Delete the sample code. Open supabase/functions/translate/index.ts from the
+
+     zip, copy all of it, paste. Click Deploy function.
+  5. Open the translate function  Details (or Settings)  switch off "Enforce JWT
+
+     Verification"  Save. Workers are not logged in, so this must be off.
+
+Step 6. Test translation (45­50 min)
+
+  1. Ask B to open the live site at /r/aichi-parts , pick Ting Vit, and send any short
+     report.
+
+  2. In Supabase  Table Editor  cases, sort by created_at . The newest row should have
+     Japanese text in translated_text .
+
+  3. Empty translated_text ? Open Edge Functions  translate  Logs and read the
+     error (see Troubleshooting below).
+
+Step 7. Tell Supabase the website address (50­55 min)
+
+When B sends you the website address:
+  1. Supabase  Authentication  URL Configuration.
+  2. Site URL: the custom domain if it works already, otherwise the vercel.app address,
+     both with https:// .
+  3. Redirect URLs  add https://YOUR-DOMAIN/** and https://YOUR-
+     PROJECT.vercel.app/** . Save.
+
+Step 8. Security check (55­60 min)
+
+  1. On the live site, go to /login and sign in as miku .
+  2. The dashboard must show only 1 case (water leak, Nepali). If you see Aichi Parts cases,
+
+     tell the team right away.
+  3. Log out. Sign in as teto : you land on the cooperative page with 1 escalated case.
+
+Done when
+
+     bocchi's dashboard shows 5 open cases, 2 overdue, ¥990,000 at risk, 4.7 days average
+     A Vietnamese test report shows up in Japanese on the dashboard
+
+                                                                                                                                                                                                                                                        4/5
+miku sees 1 case only; the cooperative sees 1 escalated case
+B has the Project URL and publishable key; B and C have the logins
+Site URL and redirect URLs are set in Supabase Auth
+
+Troubleshooting
+
+Problem                                    Fix
+SQL error "relation already exists"        That file already ran. Go on to the next file.
+05_seed.sql runs but profiles is           The user emails don't match. Check spelling in
+empty                                      Authentication  Users, then run 05 again.
+Translation logs say "API key not valid"   The secret name or value is wrong. Re-add
+                                           GOOGLE_TRANSLATE_API_KEY .
+Logs say "billing" or "has not been used"  Billing is not linked or the API is not enabled
+                                           (step 2). Wait 2 minutes after enabling.
+Report saves but stays untranslated, no    The function is not named translate , or JWT
+logs                                       verification is still on.
+Login works but the page says "No          Run 05_seed.sql after creating the users.
+profile"
+Project shows "Paused"                     Free projects pause after a week idle. Click
+                                           Restore.
+
+Before the demo (30 minutes before): reset the sample data. SQL Editor  run
+sql/99_reset_demo.sql , then sql/05_seed.sql . The logins stay.
+
+                                                                                            5/5
+

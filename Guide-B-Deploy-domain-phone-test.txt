@@ -1,0 +1,226 @@
+Guide B: Deploy, domain and phone test
+
+ Dec 12, 2026 · Miyuki
+
+Demo logins (from A): bocchi (Aichi Parts employer, used on stage), miku (Toyohashi
+Metal employer), teto (cooperative).
+
+Your job
+
+In one hour you put Tsunagu on the internet: code on GitHub, a live site on Vercel, the
+custom domain pointing at it, and a full test on two real phones. Everything happens in a
+web browser.
+
+You need: a laptop, two phones (ideally one iPhone and one Android), the tsunagu-
+app.zip file, and access to the domain registrar account (where the domain was bought).
+
+Handoffs:
+
+When    What                                          Direction
+        Your vercel.app address                       You send to A
+Minute
+25      Supabase Project URL, Publishable key, demo   You wait on A
+        logins
+Minute  Send a Vietnamese test report so A can check  A asks you
+30      translation
+        Your custom domain address                    You send to A
+Minute
+45      Live URL, QR link and any bugs found          You send to C and the
+                                                      team
+Minute
+45
+
+Minute
+60
+
+If A is late at minute 30, keep going with the domain (step 5) and come back to step 4.
+
+1-hour plan
+
+You can have the site live and tested on phones in 60 minutes. The custom domain may
+need extra time to switch on (DNS), so the phone test uses the vercel.app address if
+the domain isn't ready.
+
+                                                                                         1/5
+Minutes Do this                                Done when
+
+0­10   Step 1: sign up for GitHub and Vercel;  You are logged in to all three
+       open the registrar
+
+10­20  Step 2: create a private GitHub repo    The repo shows src , sql ,
+       and upload the app files                package.json , vercel.json
+
+20­25  Step 3: import the repo into Vercel and You get a vercel.app address
+       deploy
+
+25     Handoff: send the vercel.app            A confirms
+
+       address to A
+
+25­35  Step 4: add A's two values as           The site shows the Tsunagu landing
+       environment variables, redeploy         page, not "not connected"
+
+35­45  Step 5: add the custom domain and its Vercel lists the domain (green check
+
+       DNS records                             can come later)
+
+45     Handoff: send the domain to A; send a A confirms
+
+       test report for A
+
+45­58 Step 6: full test on 2 phones + laptop All 7 checks in step 6 pass
+
+58­60  Step 7: send the live URL, QR link and  C has the URL for the slides
+       bug list to the team
+
+The site shows "not connected to Supabase" between minute 20 and 25. That is expected
+until step 4.
+
+Step-by-step
+
+Step 1. Accounts (0­10 min)
+
+  1. github.com  sign up or sign in.
+  2. vercel.com  Sign up  Continue with GitHub (the free Hobby plan is enough).
+  3. Log in to the registrar where the domain was bought (Cloudflare, Namecheap,
+
+     Porkbun...) and find its DNS page. No domain yet? Buy one now; any cheap .com ,
+      .app or .work is fine.
+
+Step 2. Put the code on GitHub (10­20 min)
+
+  1. Unzip tsunagu-app.zip . You get a folder tsunagu-app .
+  2. Go to github.com/new. Name: tsunagu . Choose Private. Click Create repository.
+
+                                                                                      2/5
+  3. On the empty repo page, click the link uploading an existing file.
+  4. Open the tsunagu-app folder, select everything inside it (not the folder itself), and
+
+     drag it onto the page. Check that vercel.json and .gitignore are included (on
+     Mac, press Cmd+Shift+. to show hidden files).
+  5. Click Commit changes. The repo page now lists src , sql , supabase ,
+      package.json , vercel.json , README.md .
+
+Step 3. First deploy on Vercel (20­25 min)
+
+  1. Vercel  Add New...  Project  find tsunagu  Import. If it's missing, click Adjust
+     GitHub App Permissions and allow the repo.
+
+  2. Framework Preset should say Vite. Leave the build settings as they are.
+  3. Click Deploy. Wait about 1 minute.
+  4. Copy your address (like https://tsunagu-abc123.vercel.app ) and send it to A.
+
+Step 4. Connect to the database (25­35 min)
+
+When A sends the two values:
+  1. Vercel  your project  Settings  Environment Variables.
+  2. Add VITE_SUPABASE_URL = A's Project URL. Save.
+  3. Add VITE_SUPABASE_PUBLISHABLE_KEY = A's publishable key. Save.
+  4. Go to Deployments  the top one    Redeploy. Wait about 1 minute.
+  5. Open your address: you should see "Every problem heard. Fixed in 7 days." with two
+     buttons.
+
+Step 5. Custom domain (35­45 min)
+
+  1. Vercel  project  Settings  Domains  type the domain (for example
+      tsunagu.app )  Add. Accept adding www too if offered.
+
+  2. Vercel shows the records to create. On the registrar's DNS page, add exactly what
+     Vercel shows:
+           Root domain: type A, host/name @ , value = the IP address Vercel shows.
+            www : type CNAME, host/name www , value = the target Vercel shows.
+
+  3. Delete any old A, AAAA or CNAME records for @ or www (often the registrar's
+     "parking page"). Otherwise Vercel says "Invalid configuration".
+
+  4. On Cloudflare: set the records to DNS only (grey cloud), not proxied.
+  5. Send the domain to A. The green check can take a few minutes to a few hours. Don't
+
+     wait for it; go to step 6.
+
+                                                                                                                                                                                                                                                        3/5
+Step 6. Full test on phones (45­58 min)
+
+Use the custom domain if it already works, otherwise the vercel.app address. Laptop
+logged in as bocchi (logins from A).
+
+1. Phone 1: open /r/aichi-parts  Ting Vit  Lng / Tng ca  type a sentence in
+
+Vietnamese  Gi báo cáo. You land on "Báo cáo ca tôi". Bookmark it.
+
+ 2. Laptop: within 15 seconds a toast says                and ¥ at risk goes from
+
+¥990,000 to ¥1,080,000. The new row shows Japanese text.
+
+  3. Laptop: open the new case, type a Japanese reply (
+                                                          ), click Send.
+
+Phone 1 shows it in Vietnamese within 10 seconds.
+
+ 4. Laptop: click  Mark as fixed. Phone 1 shows green "Yes" and red "No"
+
+buttons.
+
+5. Phone 1: tap No, not fixed. Phone shows the orange "sent to the cooperative" box. In a
+   private/incognito window, log in as teto : the case is on the cooperative page.
+
+6. Phone 2: open /c/11111111-1111-4111-8111-111111111111  tap Có, ã xong (yes).
+
+The laptop dashboard drops by ¥90,000 and the average days changes.
+
+ 7. QR: laptop  QR  QR poster. Scan it with Phone 2's camera; it opens the
+
+report form.
+
+Write down anything that looks wrong (layout on the small phone, text cut off, a slow
+step).
+
+Step 7. Hand off (58­60 min)
+
+Send to the team chat: the live URL, the report link https://YOUR-DOMAIN/r/aichi-
+parts (C puts it on the QR slide), and your bug list. Tell A that the demo data needs a
+reset before the presentation (it changed during your test).
+
+Done when
+
+     The live site opens on the vercel.app address and shows the landing page
+     The custom domain is added in Vercel with DNS records in place (green check may
+     come later)
+     All 7 phone checks in step 6 passed on at least one phone
+     A has your Vercel address and domain; C has the live URL and report link
+     The bug list is in the team chat (even if it is empty)
+
+                                                                                         4/5
+Troubleshooting
+
+Problem                                    Fix
+Page says "not connected to Supabase yet"
+                                           Environment variables missing or
+Refreshing /dashboard shows 404            misspelled. Check both names, then
+Vercel build fails                         Redeploy.
+
+Domain says "Invalid configuration"        vercel.json was not uploaded. Upload it to
+                                           the repo; Vercel redeploys by itself.
+Login fails
+Report sent but text stays Vietnamese on   Open the failed deployment  Build Logs.
+the dashboard                              Usually package.json is missing: the files
+Phone 1 doesn't update                     went in a subfolder. Upload the contents of
+                                           tsunagu-app , not the folder.
+
+                                           An old record is still there, or Cloudflare's
+                                           orange cloud is on. Fix it and wait 5­10
+                                           minutes.
+
+                                           Wrong password, or A hasn't created the
+                                           users yet.
+
+                                           Translation is A's step 5. Tell A.
+
+                                           Pull down to refresh. It also refreshes every
+                                           10 seconds on its own.
+
+Changing code later: edit a file on GitHub (pencil icon) and commit. Vercel redeploys in
+about a minute.
+
+                                                                                          5/5
+

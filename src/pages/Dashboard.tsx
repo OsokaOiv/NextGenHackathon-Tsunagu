@@ -1,0 +1,268 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Navigate } from 'react-router-dom'
+import { supabase } from '../lib/supabase'
+import { translateText } from '../lib/translate'
+import type { Case, Kpis, Message, Profile, Worker } from '../lib/types'
+import { Topbar } from '../components/Topbar'
+import { KpiHeader } from '../components/KpiHeader'
+import { CaseRow } from '../components/CaseRow'
+
+const POLL_MS = 10_000
+
+export default function Dashboard() {
+  const [profile, setProfile] = useState<Profile | null | undefined>(undefined)
+  const [kpis, setKpis] = useState<Kpis | null>(null)
+  const [cases, setCases] = useState<Case[] | null>(null)
+  const [workers, setWorkers] = useState<Record<string, string>>({})
+  const [selected, setSelected] = useState<Case | null>(null)
+  const [toast, setToast] = useState<string | null>(null)
+  const prevIds = useRef<Set<string>>(new Set())
+
+  const load = useCallback(async () => {
+    if (!supabase) return
+    // pg_cron-free fallback: idempotent, safe on every load.
+    supabase.rpc('run_escalation').then(() => {})
+
+    const [{ data: kpiData }, { data: caseData }, { data: workerData }] = await Promise.all([
+      supabase.rpc('get_kpis'),
+      supabase.from('cases').select('*').order('created_at', { ascending: false }),
+      supabase.from('workers').select('id, display_name'),
+    ])
+
+    if (kpiData) setKpis(kpiData as Kpis)
+    if (workerData) {
+      setWorkers(Object.fromEntries((workerData as Worker[]).map((w) => [w.id, w.display_name])))
+    }
+    if (caseData) {
+      const list = caseData as Case[]
+      // Toast on genuinely new reports (not the first load).
+      if (prevIds.current.size > 0) {
+        const fresh = list.filter((c) => !prevIds.current.has(c.id))
+        if (fresh.length > 0) {
+          setToast(`新しい報告 / New report (${fresh.length})`)
+          setTimeout(() => setToast(null), 5000)
+        }
+      }
+      prevIds.current = new Set(list.map((c) => c.id))
+      setCases(list)
+      // Keep an open detail panel in sync with fresh data.
+      setSelected((sel) => (sel ? list.find((c) => c.id === sel.id) ?? null : null))
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!supabase) return
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (!data.session) {
+        setProfile(null)
+        return
+      }
+      const { data: p } = await supabase!
+        .from('profiles')
+        .select('*')
+        .single()
+      setProfile((p as Profile) ?? null)
+    })
+  }, [])
+
+  useEffect(() => {
+    if (!profile) return
+    load()
+    const timer = setInterval(load, POLL_MS)
+
+    // Realtime is best-effort — polling above is the guarantee.
+    const channel = supabase!
+      .channel('dashboard-cases')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'cases' }, load)
+      .subscribe()
+
+    return () => {
+      clearInterval(timer)
+      supabase!.removeChannel(channel)
+    }
+  }, [profile, load])
+
+  if (profile === undefined) {
+    return <div className="container"><p className="muted">Loading…</p></div>
+  }
+  if (profile === null) return <Navigate to="/login" replace />
+
+  const open = (cases ?? []).filter((c) => c.status !== 'closed')
+
+  return (
+    <div className="container">
+      <Topbar title={profile.display_name} showQr />
+      <KpiHeader kpis={kpis} />
+
+      {selected ? (
+        <CaseDetail
+          c={selected}
+          workerName={selected.worker_id ? workers[selected.worker_id] ?? 'anonymous' : 'anonymous'}
+          onBack={() => setSelected(null)}
+          onChanged={load}
+        />
+      ) : (
+        <>
+          <h2>Open cases</h2>
+          {cases === null && <p className="muted">Loading…</p>}
+          {cases !== null && open.length === 0 && (
+            <div className="banner gray">No open cases. Every problem heard.</div>
+          )}
+          {open.map((c) => (
+            <div key={c.id} onClick={() => setSelected(c)} style={{ cursor: 'pointer' }}>
+              <CaseRow
+                c={c}
+                workerName={c.worker_id ? workers[c.worker_id] ?? 'anonymous' : 'anonymous'}
+              />
+            </div>
+          ))}
+        </>
+      )}
+
+      {toast && <div className="toast">{toast}</div>}
+    </div>
+  )
+}
+
+function CaseDetail({
+  c,
+  workerName,
+  onBack,
+  onChanged,
+}: {
+  c: Case
+  workerName: string
+  onBack: () => void
+  onChanged: () => void
+}) {
+  const [messages, setMessages] = useState<Message[] | null>(null)
+  const [reply, setReply] = useState('')
+  const [sending, setSending] = useState(false)
+
+  const loadMessages = useCallback(async () => {
+    if (!supabase) return
+    const { data } = await supabase
+      .from('messages')
+      .select('*')
+      .eq('case_id', c.id)
+      .order('created_at')
+    if (data) setMessages(data as Message[])
+  }, [c.id])
+
+  useEffect(() => {
+    loadMessages()
+  }, [loadMessages])
+
+  async function sendReply() {
+    if (!supabase || !reply.trim()) return
+    setSending(true)
+    // Translate first; if Google fails, store with a null translation and the
+    // worker page falls back to the Japanese original.
+    const vi = await translateText(reply.trim(), 'vi', 'ja')
+    await supabase.from('messages').insert({
+      case_id: c.id,
+      author: 'employer',
+      body_original: reply.trim(),
+      body_translated: vi,
+      lang: 'ja',
+    })
+    if (c.status === 'open') {
+      await supabase.from('cases').update({ status: 'replied' }).eq('id', c.id)
+    }
+    setReply('')
+    setSending(false)
+    await loadMessages()
+    onChanged()
+  }
+
+  async function markFixed() {
+    if (!supabase) return
+    await supabase
+      .from('cases')
+      .update({ status: 'fixed_pending_confirmation' })
+      .eq('id', c.id)
+    onChanged()
+  }
+
+  async function retryTranslation() {
+    const ja = await translateText(c.description_original, 'ja', c.original_lang)
+    if (ja && supabase) {
+      await supabase.rpc('set_translation', { p_case_id: c.id, p_ja: ja })
+      onChanged()
+    }
+  }
+
+  const canMarkFixed =
+    c.status === 'replied' || c.status === 'escalated'
+
+  return (
+    <div>
+      <button className="btn btn-outline" style={{ minHeight: 36, marginBottom: 12 }} onClick={onBack}>
+        ← Back to cases
+      </button>
+
+      <div className="card">
+        <div className="row-top">
+          <h2 style={{ margin: 0 }}>{workerName} — {c.category ?? 'issue'}</h2>
+          <span className={`badge ${c.status === 'escalated' ? 'red' : ''}`}>
+            {c.status.replace(/_/g, ' ')}
+          </span>
+        </div>
+        <p className="small muted">
+          Reply due {new Date(c.reply_due_at).toLocaleString()} · Fix due{' '}
+          {new Date(c.fix_due_at).toLocaleString()}
+        </p>
+
+        <h2 style={{ marginTop: 16 }}>日本語 (translation)</h2>
+        {c.description_ja ? (
+          <p style={{ whiteSpace: 'pre-wrap' }}>{c.description_ja}</p>
+        ) : (
+          <div className="banner orange">
+            Translation pending — check Edge Function logs.{' '}
+            <button className="btn btn-outline" style={{ minHeight: 30, padding: '2px 10px' }} onClick={retryTranslation}>
+              Retry
+            </button>
+          </div>
+        )}
+
+        <h2>Original ({c.original_lang})</h2>
+        <p className="muted" style={{ whiteSpace: 'pre-wrap' }}>{c.description_original}</p>
+      </div>
+
+      <h2>Thread</h2>
+      {messages === null && <p className="muted">Loading…</p>}
+      {messages?.length === 0 && <p className="muted">No messages yet.</p>}
+      {messages?.map((m) => (
+        <div key={m.id} className={`thread-msg ${m.author}`}>
+          <div className="small muted">
+            {m.author === 'employer' ? '🏢 employer' : '👷 worker'} ·{' '}
+            {new Date(m.created_at).toLocaleString()}
+          </div>
+          <div style={{ whiteSpace: 'pre-wrap' }}>{m.body_original}</div>
+          {m.body_translated && (
+            <div className="small muted" style={{ whiteSpace: 'pre-wrap' }}>
+              → {m.body_translated}
+            </div>
+          )}
+        </div>
+      ))}
+
+      <label htmlFor="reply">Reply (Japanese)</label>
+      <textarea
+        id="reply"
+        value={reply}
+        maxLength={2000}
+        placeholder="修理が完了しました。確認してください。"
+        onChange={(e) => setReply(e.target.value)}
+      />
+      <div className="btn-row" style={{ marginTop: 12 }}>
+        <button className="btn btn-primary" disabled={sending || !reply.trim()} onClick={sendReply}>
+          {sending ? 'Sending…' : 'Send'}
+        </button>
+        <button className="btn btn-outline" disabled={!canMarkFixed} onClick={markFixed}>
+          Mark as fixed
+        </button>
+      </div>
+    </div>
+  )
+}
