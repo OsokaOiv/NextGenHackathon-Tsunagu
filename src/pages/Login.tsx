@@ -9,6 +9,10 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  // Logged-in-but-no-profile is a dead end, not a redirect: sending the user
+  // to /dashboard just bounces them back here (the dashboard requires a
+  // profile too). Show the actual problem instead of looping.
+  const [noProfile, setNoProfile] = useState(false)
 
   useEffect(() => {
     supabase?.auth.getSession().then(({ data }) => {
@@ -21,8 +25,12 @@ export default function Login() {
     const { data: profile } = await supabase
       .from('profiles')
       .select('role')
-      .single()
-    navigate(profile?.role === 'coop' ? '/coop' : '/dashboard', { replace: true })
+      .maybeSingle()
+    if (!profile) {
+      setNoProfile(true)
+      return
+    }
+    navigate(profile.role === 'coop' ? '/coop' : '/dashboard', { replace: true })
   }
 
   async function signIn(e: React.FormEvent) {
@@ -40,6 +48,33 @@ export default function Login() {
       return
     }
     await route()
+  }
+
+  if (noProfile) {
+    return (
+      <div className="container" style={{ maxWidth: 480 }}>
+        <h1>Logged in — no profile</h1>
+        <p className="muted">
+          This account exists but has no row in <code>profiles</code>. The
+          seed only creates profiles for these exact emails:
+        </p>
+        <ul className="muted small">
+          <li>bocchi@tsunagu.demo</li>
+          <li>miku@tsunagu.demo</li>
+          <li>teto@tsunagu.demo</li>
+        </ul>
+        <p className="muted small">
+          Fix the email in Supabase → Authentication → Users, then re-run{' '}
+          <code>05_seed.sql</code>.
+        </p>
+        <button
+          className="btn btn-outline"
+          onClick={() => supabase?.auth.signOut().then(() => setNoProfile(false))}
+        >
+          Sign out
+        </button>
+      </div>
+    )
   }
 
   return (
