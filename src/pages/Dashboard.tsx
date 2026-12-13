@@ -2,10 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { translateText } from '../lib/translate'
+import { notifyBrowser, notifyToast, onToast, requestNotificationPermission } from '../lib/notify'
+import { strings } from '../lib/strings'
 import type { Case, Kpis, Message, Profile, Worker } from '../lib/types'
 import { Topbar } from '../components/Topbar'
 import { KpiHeader } from '../components/KpiHeader'
 import { CaseRow } from '../components/CaseRow'
+
+const DASH_STRINGS = strings.en
 
 const POLL_MS = 10_000
 
@@ -17,7 +21,22 @@ export default function Dashboard() {
   const [selected, setSelected] = useState<Case | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const prevIds = useRef<Set<string>>(new Set())
+  const prevStatus = useRef<Map<string, string>>(new Map())
   const loadTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const t = DASH_STRINGS
+
+  // Request browser-notification permission once the dashboard is in use.
+  useEffect(() => {
+    requestNotificationPermission()
+  }, [])
+
+  // Global toast listener (mark-fixed, reply-sent, worker-confirmed, …).
+  useEffect(() => {
+    return onToast((toastMsg) => {
+      setToast(toastMsg.text)
+      setTimeout(() => setToast(null), 5000)
+    })
+  }, [])
 
   // Polling and Realtime both call load(); debounce so a simultaneous tick +
   // change event doesn't interleave two fetches (duplicate toasts, stale
@@ -43,10 +62,24 @@ export default function Dashboard() {
       if (prevIds.current.size > 0) {
         const fresh = list.filter((c) => !prevIds.current.has(c.id))
         if (fresh.length > 0) {
-          setToast(`新しい報告 / New report (${fresh.length})`)
+          setToast(`${t.newReportToast} (${fresh.length})`)
+          notifyBrowser(t.newReportToast, `${fresh.length} new report(s)`)
           setTimeout(() => setToast(null), 5000)
         }
       }
+      // Feedback when a worker answers the fix confirmation.
+      for (const c of list) {
+        const before = prevStatus.current.get(c.id)
+        if (before === 'fixed_pending_confirmation' && c.status === 'closed') {
+          notifyToast(t.workerConfirmedFixed)
+          notifyBrowser(t.workerConfirmedFixed, c.description_ja ?? c.description_original)
+        }
+        if (before === 'fixed_pending_confirmation' && c.status === 'escalated') {
+          notifyToast(t.workerRejected)
+          notifyBrowser(t.workerRejected, c.description_ja ?? c.description_original)
+        }
+      }
+      prevStatus.current = new Map(list.map((c) => [c.id, c.status]))
       prevIds.current = new Set(list.map((c) => c.id))
       setCases(list)
       // Keep an open detail panel in sync with fresh data.
@@ -169,6 +202,7 @@ function CaseDetail({
   onBack: () => void
   onChanged: () => void
 }) {
+  const t = DASH_STRINGS
   const [messages, setMessages] = useState<Message[] | null>(null)
   const [reply, setReply] = useState('')
   const [sending, setSending] = useState(false)
@@ -208,15 +242,18 @@ function CaseDetail({
     setReply('')
     setSending(false)
     await loadMessages()
+    notifyToast(t.replySent)
     onChanged()
   }
 
   async function markFixed() {
     if (!supabase) return
+    if (!window.confirm(t.markFixedConfirm)) return
     await supabase
       .from('cases')
       .update({ status: 'fixed_pending_confirmation' })
       .eq('id', c.id)
+    notifyToast(t.markedFixed)
     onChanged()
   }
 

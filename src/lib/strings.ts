@@ -26,6 +26,17 @@ export interface Strings {
   loading: string
   submitError: string
   confirmError: string
+  commentLabel: string
+  commentPlaceholder: string
+  commentOptional: string
+  markFixedConfirm: string
+  markedFixed: string
+  replySent: string
+  workerConfirmedFixed: string
+  workerRejected: string
+  newReportToast: string
+  employerMarkedFixed: string
+  newEmployerReply: string
 }
 
 const en: Strings = {
@@ -49,6 +60,17 @@ const en: Strings = {
   loading: 'Loading…',
   submitError: 'Could not send the report. Please try again.',
   confirmError: 'Could not confirm — please reload the page.',
+  commentLabel: 'Add a comment (optional)',
+  commentPlaceholder: 'Tell the employer what is still wrong…',
+  commentOptional: 'Your comment will appear in the case thread.',
+  markFixedConfirm: 'Mark this case as fixed? The worker will be asked to confirm.',
+  markedFixed: 'Marked as fixed — waiting for the worker to confirm.',
+  replySent: 'Reply sent to the worker.',
+  workerConfirmedFixed: 'Worker confirmed the fix. Case closed.',
+  workerRejected: 'Worker says it is not fixed — sent to the cooperative.',
+  newReportToast: 'New report received',
+  employerMarkedFixed: 'The employer marked your case as fixed. Please confirm.',
+  newEmployerReply: 'New reply from the employer',
 }
 
 const vi: Strings = {
@@ -72,6 +94,17 @@ const vi: Strings = {
   loading: 'Đang tải…',
   submitError: 'Gửi không thành công. Vui lòng thử lại.',
   confirmError: 'Không thể xác nhận. Vui lòng tải lại trang.',
+  commentLabel: 'Thêm bình luận (không bắt buộc)',
+  commentPlaceholder: 'Hãy cho công ty biết vấn đề còn gì chưa ổn…',
+  commentOptional: 'Bình luận sẽ xuất hiện trong cuộc trao đổi của vụ việc.',
+  markFixedConfirm: 'Đánh dấu đã sửa? Công nhân sẽ được yêu cầu xác nhận.',
+  markedFixed: 'Đã đánh dấu sửa xong — đang chờ công nhân xác nhận.',
+  replySent: 'Đã gửi trả lời cho công nhân.',
+  workerConfirmedFixed: 'Công nhân đã xác nhận. Vụ việc đã đóng.',
+  workerRejected: 'Công nhân báo chưa sửa xong — đã chuyển nghiệp đoàn.',
+  newReportToast: 'Có báo cáo mới',
+  employerMarkedFixed: 'Công ty đã đánh dấu sửa xong. Vui lòng xác nhận.',
+  newEmployerReply: 'Có trả lời mới từ công ty',
 }
 
 export const strings = { en, vi }

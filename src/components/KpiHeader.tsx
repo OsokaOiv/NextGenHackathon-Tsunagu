@@ -1,7 +1,8 @@
 import type { Kpis } from '../lib/types'
 
 // The KPI numbers come from the get_kpis() RPC — the frontend never
-// recomputes. The footnote makes the number auditable on stage.
+// recomputes. The footnote explains the number in plain language so it is
+// auditable on stage (not a wall of assumptions).
 export function KpiHeader({ kpis }: { kpis: Kpis | null }) {
   const yen = (n: number) => `¥${n.toLocaleString('en-US')}`
   return (
@@ -25,8 +26,10 @@ export function KpiHeader({ kpis }: { kpis: Kpis | null }) {
         </div>
       </div>
       <div className="kpi-footnote">
-        10% on-time, 30% overdue/serious × ¥900k replacement cost — pilot
-        assumption, not a measured result.
+        Estimated cost if cases go unresolved: each open case is weighted by
+        the chance the worker leaves (10% on time, 30% if overdue or serious)
+        × a ¥900,000 replacement cost. These percentages are pilot
+        assumptions — not measured results.
       </div>
     </>
   )

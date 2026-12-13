@@ -12,6 +12,12 @@ vi.mock('../../src/lib/supabase', () => ({
   publishableKey: null,
 }))
 
+// translateText is called for the optional worker comment.
+let mockTranslateText: ReturnType<typeof vi.fn>
+vi.mock('../../src/lib/translate', () => ({
+  translateText: (...args: unknown[]) => mockTranslateText(...args),
+}))
+
 import CasePage from '../../src/pages/CasePage'
 
 const DEMO_CASE_ID = '11111111-1111-4111-8111-111111111111'
@@ -73,6 +79,7 @@ function renderCasePage(caseId = DEMO_CASE_ID) {
 describe('CasePage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockTranslateText = vi.fn().mockResolvedValue('translated ja')
     vi.useFakeTimers({ shouldAdvanceTime: true })
   })
 
@@ -194,6 +201,60 @@ describe('CasePage', () => {
       },
       { timeout: 3000 },
     )
+  })
+
+  it('sends an optional comment as a worker message on confirm', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime as unknown as typeof setTimeout } as never)
+    mockRpc.mockImplementation((fn: string) => {
+      if (fn === 'get_case') return Promise.resolve({ data: makeView({ status: 'fixed_pending_confirmation' }) })
+      if (fn === 'confirm_case') return Promise.resolve({ data: true })
+      if (fn === 'add_worker_message') return Promise.resolve({ data: true })
+      return Promise.resolve({ data: null })
+    })
+
+    renderCasePage()
+    await act(async () => { vi.advanceTimersByTime(100) })
+    await waitFor(() =>
+      expect(screen.getByPlaceholderText(/Tell the employer what is still wrong/i)).toBeInTheDocument(),
+    )
+
+    await user.type(
+      screen.getByPlaceholderText(/Tell the employer what is still wrong/i),
+      'The leak is still there',
+    )
+    await act(async () => {
+      await user.click(screen.getByRole('button', { name: /No, not fixed/i }))
+    })
+
+    await waitFor(() => {
+      expect(mockRpc).toHaveBeenCalledWith('add_worker_message', {
+        p_case_id: DEMO_CASE_ID,
+        p_body: 'The leak is still there',
+        p_lang: 'en',
+        p_translated: 'translated ja',
+      })
+    })
+  })
+
+  it('sends no comment message when the comment is empty', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime as unknown as typeof setTimeout } as never)
+    mockRpc.mockImplementation((fn: string) => {
+      if (fn === 'get_case') return Promise.resolve({ data: makeView({ status: 'fixed_pending_confirmation' }) })
+      if (fn === 'confirm_case') return Promise.resolve({ data: true })
+      return Promise.resolve({ data: null })
+    })
+
+    renderCasePage()
+    await act(async () => { vi.advanceTimersByTime(100) })
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /Yes, it is fixed/i })).toBeInTheDocument(),
+    )
+
+    await act(async () => {
+      await user.click(screen.getByRole('button', { name: /Yes, it is fixed/i }))
+    })
+    await act(async () => { vi.advanceTimersByTime(100) })
+    expect(mockRpc).not.toHaveBeenCalledWith('add_worker_message', expect.anything())
   })
 
   it('"Yes" does NOT show the orange escalation banner optimistically', async () => {

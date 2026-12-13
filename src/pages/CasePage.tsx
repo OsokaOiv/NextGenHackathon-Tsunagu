@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { translateText } from '../lib/translate'
+import { notifyBrowser, requestNotificationPermission } from '../lib/notify'
 import { strings } from '../lib/strings'
 import type { WorkerCaseView } from '../lib/types'
 
@@ -37,11 +39,21 @@ export default function CasePage() {
   const [loading, setLoading] = useState(true)
   const [justEscalated, setJustEscalated] = useState(false)
   const [confirmError, setConfirmError] = useState(false)
+  const [comment, setComment] = useState('')
+  const prevStatus = useRef<string | null>(null)
+  const prevMessageCount = useRef<number | null>(null)
+
+  useEffect(() => {
+    requestNotificationPermission()
+  }, [])
 
   const caseLang = view && view !== 'notfound' ? view.case.original_lang : 'en'
   const lang: keyof typeof strings =
     langOverride ?? (caseLang === 'vi' ? 'vi' : 'en')
   const t = strings[lang]
+
+  const langRef = useRef(lang)
+  langRef.current = lang
 
   const load = useCallback(async () => {
     if (!supabase || !caseId) return
@@ -50,6 +62,29 @@ export default function CasePage() {
     // render as a half-empty case.
     const ok =
       data && typeof data === 'object' && 'case' in data && 'messages' in data
+    if (ok) {
+      const v = data as WorkerCaseView
+      const before = prevStatus.current
+      const beforeMsgs = prevMessageCount.current
+      const s = strings[langRef.current]
+      if (
+        before !== null &&
+        v.case.status === 'fixed_pending_confirmation' &&
+        before !== 'fixed_pending_confirmation'
+      ) {
+        notifyBrowser(s.employerMarkedFixed, v.company_name)
+      }
+      // (worker's own Yes/No actions need no notification)
+      if (
+        beforeMsgs !== null &&
+        v.messages.length > beforeMsgs &&
+        v.messages[v.messages.length - 1]?.author === 'employer'
+      ) {
+        notifyBrowser(s.newEmployerReply, v.company_name)
+      }
+      prevStatus.current = v.case.status
+      prevMessageCount.current = v.messages.length
+    }
     setView(ok ? (data as WorkerCaseView) : 'notfound')
     setLoading(false)
   }, [caseId])
@@ -69,6 +104,19 @@ export default function CasePage() {
     if (ok === false) {
       setConfirmError(true) // wrong status or unknown UUID — don't pretend
       return
+    }
+    // Optional comment becomes a message in the case thread.
+    const body = comment.trim()
+    if (body) {
+      const target = lang === 'vi' ? 'vi' : 'en'
+      const ja = await translateText(body, 'ja', target)
+      await supabase.rpc('add_worker_message', {
+        p_case_id: caseId,
+        p_body: body,
+        p_lang: lang,
+        p_translated: ja ?? '',
+      })
+      setComment('')
     }
     if (!fixed) setJustEscalated(true) // optimistic: don't wait for the poll
     load()
@@ -134,13 +182,24 @@ export default function CasePage() {
       ))}
 
       {c.status === 'fixed_pending_confirmation' && (
-        <div className="btn-row" style={{ marginTop: 20 }}>
-          <button className="btn btn-yes" onClick={() => confirm(true)}>
-            {t.yesFixed}
-          </button>
-          <button className="btn btn-no" onClick={() => confirm(false)}>
-            {t.noNotFixed}
-          </button>
+        <div style={{ marginTop: 20 }}>
+          <label htmlFor="worker-comment">{t.commentLabel}</label>
+          <textarea
+            id="worker-comment"
+            value={comment}
+            maxLength={2000}
+            placeholder={t.commentPlaceholder}
+            onChange={(e) => setComment(e.target.value)}
+          />
+          <p className="small muted">{t.commentOptional}</p>
+          <div className="btn-row">
+            <button className="btn btn-yes" onClick={() => confirm(true)}>
+              {t.yesFixed}
+            </button>
+            <button className="btn btn-no" onClick={() => confirm(false)}>
+              {t.noNotFixed}
+            </button>
+          </div>
         </div>
       )}
     </div>

@@ -129,6 +129,38 @@ begin
 end;
 $$;
 
+-- Worker adds a comment after the employer marks the case fixed (e.g. why
+-- it is not fixed). Anonymous workers cannot INSERT into messages directly,
+-- so this is security definer. Allowed only while the case is awaiting the
+-- worker's answer or already escalated. Length-capped; author is forced to
+-- 'worker' (the caller cannot impersonate the employer).
+create or replace function add_worker_message(
+  p_case_id uuid,
+  p_body text,
+  p_lang text,
+  p_translated text
+) returns boolean
+  language plpgsql security definer set search_path = public as
+$$
+declare
+  v_status text;
+begin
+  if p_body is null or length(trim(p_body)) = 0 or length(p_body) > 2000 then
+    return false;
+  end if;
+  select status into v_status from cases where id = p_case_id;
+  if not found then
+    return false;
+  end if;
+  if v_status not in ('fixed_pending_confirmation', 'escalated') then
+    return false;
+  end if;
+  insert into messages (case_id, author, body_original, body_translated, lang)
+  values (p_case_id, 'worker', p_body, nullif(p_translated, ''), coalesce(p_lang, 'en'));
+  return true;
+end;
+$$;
+
 -- Worker confirms the fix. fixed=true closes the case (sets closed_at);
 -- fixed=false escalates synchronously — the orange box never waits for cron.
 create or replace function confirm_case(p_case_id uuid, p_fixed boolean)
@@ -164,9 +196,11 @@ revoke all on function get_roster(text) from public;
 revoke all on function submit_report(text, uuid, text, text) from public;
 revoke all on function get_case(uuid) from public;
 revoke all on function set_translation(uuid, text) from public;
+revoke all on function add_worker_message(uuid, text, text, text) from public;
 revoke all on function confirm_case(uuid, boolean) from public;
 grant execute on function get_roster(text) to anon, authenticated;
 grant execute on function submit_report(text, uuid, text, text) to anon, authenticated;
 grant execute on function get_case(uuid) to anon, authenticated;
 grant execute on function set_translation(uuid, text) to anon, authenticated;
+grant execute on function add_worker_message(uuid, text, text, text) to anon, authenticated;
 grant execute on function confirm_case(uuid, boolean) to anon, authenticated;

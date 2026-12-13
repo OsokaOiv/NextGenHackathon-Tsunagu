@@ -135,6 +135,7 @@ the 4.7-day KPI has a one-row denominator.
 | `10_recreate_user.sql` | re-link profiles after recreating an auth user |
 | `99_reset_demo.sql` | truncate + re-seed for a normal demo reset |
 | `11_empty_demo.sql` | working app, zero cases (nothing you cannot close) |
+| `12_worker_comments.sql` | worker comment RPC (apply to existing DBs) |
 
 ## Never
 
