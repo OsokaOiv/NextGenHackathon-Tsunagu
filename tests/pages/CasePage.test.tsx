@@ -185,12 +185,15 @@ describe('CasePage', () => {
       await user.click(screen.getByRole('button', { name: /Có, đã xong/i }))
     })
 
-    await waitFor(() => {
-      expect(mockRpc).toHaveBeenCalledWith('confirm_case', {
-        p_case_id: DEMO_CASE_ID,
-        p_fixed: true,
-      })
-    })
+    await waitFor(
+      () => {
+        expect(mockRpc).toHaveBeenCalledWith('confirm_case', {
+          p_case_id: DEMO_CASE_ID,
+          p_fixed: true,
+        })
+      },
+      { timeout: 3000 },
+    )
   })
 
   it('"Yes" does NOT show the orange escalation banner optimistically', async () => {

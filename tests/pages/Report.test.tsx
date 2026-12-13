@@ -228,13 +228,15 @@ describe('Report page', () => {
     })
   })
 
-  it('shows offline banner when navigator.onLine is false', async () => {
+  it('shows offline banner but keeps the form mounted with submit disabled', async () => {
     Object.defineProperty(window.navigator, 'onLine', { value: false, configurable: true })
     renderReport()
-    // offline banner should appear immediately
+    // P0-2 fix: banner appears, but the form stays mounted (a Wi-Fi blip must
+    // not wipe the draft) and submit is disabled instead of hidden.
     expect(screen.getByText(/Bạn đang ngoại tuyến/i)).toBeInTheDocument()
-    // form should not be shown
-    expect(screen.queryByRole('button', { name: /Gửi báo cáo/i })).not.toBeInTheDocument()
+    const submit = screen.getByRole('button', { name: /Gửi báo cáo/i })
+    expect(submit).toBeInTheDocument()
+    expect(submit).toBeDisabled()
   })
 
   it('shows error banner on submit failure', async () => {

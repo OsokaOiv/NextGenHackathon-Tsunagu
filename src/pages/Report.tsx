@@ -87,18 +87,13 @@ export default function Report() {
     }
   }
 
-  if (!online) {
-    return (
-      <div className="container">
-        <div className="banner gray">{t.offline}</div>
-      </div>
-    )
-  }
-
+  // Keep the form mounted while offline — unmounting would wipe the
+  // worker's draft on a venue Wi-Fi blip. Disable submit instead.
   return (
     <div className="container">
       <h1>{t.describeProblem}</h1>
       {companyName && <p className="muted">{companyName}</p>}
+      {!online && <div className="banner gray">{t.offline}</div>}
 
       <label>{t.languageLabel}</label>
       <div className="radio-list">
@@ -152,7 +147,7 @@ export default function Report() {
       <button
         className="btn btn-primary"
         style={{ width: '100%', marginTop: 16 }}
-        disabled={submitting || !text.trim() || (!anonymous && !workerId)}
+        disabled={submitting || !online || !text.trim() || (!anonymous && !workerId)}
         onClick={submit}
       >
         {submitting ? t.loading : t.submit}

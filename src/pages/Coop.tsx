@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import type { Case, Profile } from '../lib/types'
@@ -14,6 +14,7 @@ export default function Coop() {
   const [cases, setCases] = useState<Case[] | null>(null)
   const [companies, setCompanies] = useState<Record<string, string>>({})
   const [workers, setWorkers] = useState<Record<string, string>>({})
+  const loadTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const load = useCallback(async () => {
     if (!supabase) return
@@ -32,6 +33,11 @@ export default function Coop() {
       setWorkers(Object.fromEntries(workerData.map((w) => [w.id, w.display_name])))
     }
   }, [])
+
+  const scheduleLoad = useCallback(() => {
+    if (loadTimer.current) clearTimeout(loadTimer.current)
+    loadTimer.current = setTimeout(() => load(), 300)
+  }, [load])
 
   useEffect(() => {
     if (!supabase) return
@@ -55,10 +61,11 @@ export default function Coop() {
     const timer = setInterval(load, POLL_MS)
     const channel = supabase!
       .channel('coop-cases')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'cases' }, load)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'cases' }, scheduleLoad)
       .subscribe()
     return () => {
       clearInterval(timer)
+      if (loadTimer.current) clearTimeout(loadTimer.current)
       supabase!.removeChannel(channel)
     }
   }, [profile, load])

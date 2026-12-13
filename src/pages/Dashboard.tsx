@@ -17,7 +17,11 @@ export default function Dashboard() {
   const [selected, setSelected] = useState<Case | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const prevIds = useRef<Set<string>>(new Set())
+  const loadTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
+  // Polling and Realtime both call load(); debounce so a simultaneous tick +
+  // change event doesn't interleave two fetches (duplicate toasts, stale
+  // detail panel).
   const load = useCallback(async () => {
     if (!supabase) return
     // pg_cron-free fallback: idempotent, safe on every load.
@@ -50,6 +54,11 @@ export default function Dashboard() {
     }
   }, [])
 
+  const scheduleLoad = useCallback(() => {
+    if (loadTimer.current) clearTimeout(loadTimer.current)
+    loadTimer.current = setTimeout(() => load(), 300)
+  }, [load])
+
   useEffect(() => {
     if (!supabase) return
     supabase.auth.getSession().then(async ({ data }) => {
@@ -73,11 +82,12 @@ export default function Dashboard() {
     // Realtime is best-effort — polling above is the guarantee.
     const channel = supabase!
       .channel('dashboard-cases')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'cases' }, load)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'cases' }, scheduleLoad)
       .subscribe()
 
     return () => {
       clearInterval(timer)
+      if (loadTimer.current) clearTimeout(loadTimer.current)
       supabase!.removeChannel(channel)
     }
   }, [profile, load])
@@ -87,7 +97,14 @@ export default function Dashboard() {
   }
   if (profile === null) return <Navigate to="/login" replace />
 
-  const open = (cases ?? []).filter((c) => c.status !== 'closed')
+  // "Open" must match get_kpis(): open|replied only. Escalated belongs to
+  // /coop; fixed_pending_confirmation is the worker's move, not an open case.
+  const open = (cases ?? []).filter(
+    (c) => c.status === 'open' || c.status === 'replied',
+  )
+  const awaiting = (cases ?? []).filter(
+    (c) => c.status === 'fixed_pending_confirmation',
+  )
 
   return (
     <div className="container">
@@ -116,6 +133,19 @@ export default function Dashboard() {
               />
             </div>
           ))}
+          {awaiting.length > 0 && (
+            <>
+              <h2 style={{ marginTop: 20 }}>Awaiting worker confirmation</h2>
+              {awaiting.map((c) => (
+                <div key={c.id} onClick={() => setSelected(c)} style={{ cursor: 'pointer' }}>
+                  <CaseRow
+                    c={c}
+                    workerName={c.worker_id ? workers[c.worker_id] ?? 'anonymous' : 'anonymous'}
+                  />
+                </div>
+              ))}
+            </>
+          )}
         </>
       )}
 

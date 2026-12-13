@@ -68,6 +68,7 @@ export default function CasePage() {
     <div className="container">
       <h1>{t.myReport}</h1>
       <p className="muted small">{company_name}</p>
+      <p className="small muted">🔖 {t.bookmarkHint}</p>
 
       {confirmError && (
         <div className="banner red">
