@@ -142,3 +142,21 @@ create policy messages_coop_select on messages for select
 
 -- Anonymous (anon) users get NO direct table access. Everything a worker
 -- does goes through the security-definer RPCs in 02_worker_functions.sql.
+
+-- ---------- table-level grants ----------
+-- RLS is a SECOND gate: it only filters rows AFTER the role has been granted
+-- the privilege. Without these, authenticated users get 42501 "permission
+-- denied for table profiles" even though the profiles_self policy exists.
+-- (The security-definer RPCs masked this — they run as the table owner.)
+--
+-- RLS still decides WHICH rows each statement may touch; these grants only
+-- open the door. anon gets NOTHING here: workers are anonymous and must go
+-- through the security-definer RPCs.
+
+grant select on companies, profiles, workers, cases, messages to authenticated;
+grant update on cases to authenticated;            -- RLS with-check limits this
+                                                  -- to status IN ('replied','fixed_pending_confirmation')
+grant insert on messages to authenticated;        -- RLS with-check requires
+                                                  -- author='employer' + own company
+-- No DELETE, no TRUNCATE for anyone via the API.
+-- No grants to anon at all.
