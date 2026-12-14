@@ -22,9 +22,9 @@ Built for the **NextGen Hackathon**.
 
 ## Demo video
 
-<video src="https://raw.githubusercontent.com/OsokaOiv/NextGenHackathon-Tsunagu/main/docs/media/DemoVideoTsunagu.mp4" controls width="100%"></video>
+![Tsunagu demo: worker report, Japanese translation, employer reply, and fix confirmation](docs/media/DemoVideoPreview.gif)
 
-[Open the video in a new tab](docs/media/DemoVideoTsunagu.mp4)
+[Watch the full demo with audio](docs/media/DemoVideoTsunagu.mp4)
 
 ---
 
