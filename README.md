@@ -11,12 +11,13 @@ anonymously if they prefer. The employer sees it in Japanese with an owner and
 clear reply/fix deadlines. **Only the worker can close a case.** "Yes, fixed"
 closes it; "No, not fixed" escalates it to the cooperative. Workers never pay.
 
-Built for the **NextGen Hackathon**.
+Built for the **[NextGen Hackacase](https://tokyostudentnetwork.github.io/tsn-x-dtvs-hackathon/)**[Luma](https://luma.com/rtydnu54?tk=aCQs6R).
 
 **[Live app](https://tsunagu-jet.vercel.app)** ·
 **[Worker report link](https://tsunagu-jet.vercel.app/r/aichi-parts)** ·
 **[Demo video](#demo-video)** ·
 **[Documentation](docs/README.md)**
+**[Pitch Deck](https://www.canva.com/design/DAHdlY-rXOU/0e2bbA032uX9dlFsDaQLyw/edit)**
 
 ---
 
@@ -24,7 +25,7 @@ Built for the **NextGen Hackathon**.
 
 ![Tsunagu demo: worker report, Japanese translation, employer reply, and fix confirmation](docs/media/DemoVideoPreview.gif)
 
-[Watch the full demo with audio](docs/media/DemoVideoTsunagu.mp4)
+[Watch the full demo](docs/media/DemoVideoTsunagu.mp4)
 
 ---
 
