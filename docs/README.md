@@ -8,7 +8,7 @@ Tsunagu's codebase is deliberately small; the thinking behind it lives here.
 |---|---|
 | [Setup](SETUP.md) | Zero-to-live setup: Supabase, SQL, demo users, translation, Vercel |
 | [Specifications](specifications.md) | Map of the product, architecture, data model, and build plan |
-| [Demo video](media/DemoVideoTsunagu.mkv) | Recorded walkthrough of the app |
+| [Demo video](media/DemoVideoTsunagu.mp4) | Recorded walkthrough of the app |
 
 ## Guides
 

@@ -15,8 +15,16 @@ Built for the **NextGen Hackathon**.
 
 **[Live app](https://tsunagu-jet.vercel.app)** ·
 **[Worker report link](https://tsunagu-jet.vercel.app/r/aichi-parts)** ·
-**[Demo video](docs/media/DemoVideoTsunagu.mkv)** ·
+**[Demo video](#demo-video)** ·
 **[Documentation](docs/README.md)**
+
+---
+
+## Demo video
+
+<video src="https://raw.githubusercontent.com/OsokaOiv/NextGenHackathon-Tsunagu/main/docs/media/DemoVideoTsunagu.mp4" controls width="100%"></video>
+
+[Open the video in a new tab](docs/media/DemoVideoTsunagu.mp4)
 
 ---
 
